@@ -31,6 +31,7 @@ from ai_agent.mirajane.bot_router import router as mirajane_router
 from backend.app.trading.options_router import router as options_router
 from backend.app.trading.paper_router import router as paper_router
 from backend.app.trading.hft_router import router as hft_router
+from backend.app.trading.quant_lab_router import router as quant_lab_router
 from backend.app.trading.morning_scheduler import morning_market_scheduler
 from prometheus_fastapi_instrumentator import Instrumentator
 
@@ -98,6 +99,7 @@ app.include_router(mirajane_router)
 app.include_router(options_router)
 app.include_router(paper_router)
 app.include_router(hft_router)
+app.include_router(quant_lab_router)
 
 # --- Instrumentation ---
 Instrumentator().instrument(app).expose(app, include_in_schema=False, should_gzip=True)

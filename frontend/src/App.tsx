@@ -5,6 +5,7 @@ import { CreativeShowcase } from './components/CreativeShowcase';
 import { LiveTradingDesk } from './pages/LiveTradingDesk';
 import { Dashboard } from './pages/Dashboard';
 import { OptionStrategyBuilder } from './components/OptionStrategyBuilder';
+import { QuantResearchStudio } from './components/QuantResearchStudio';
 import { MirajaneBotPanel } from './components/MirajaneBotPanel';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
@@ -54,6 +55,12 @@ function App() {
                 <OptionStrategyBuilder />
               </ErrorBoundary>
             </div>
+          )}
+
+          {currentView === 'quant_lab' && (
+            <ErrorBoundary fallbackTitle="Quant Research & Committee Studio">
+              <QuantResearchStudio />
+            </ErrorBoundary>
           )}
 
           {currentView === 'mirajane' && (

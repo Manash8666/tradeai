@@ -14,6 +14,12 @@ from backend.app.core.pnl_greed_lock import greed_lock_engine
 from backend.app.core.timezone_guards import temporal_guard
 from backend.app.core.sebi_hitl_compliance import sebi_hitl_guard
 from backend.app.config import get_settings
+from backend.app.trading.quant_research_lab import (
+    CALIBRATED_PRICES,
+    global_regime_classifier,
+)
+from backend.app.trading.valuation_and_strategies import run_dcf_valuation
+from core.analyst_council.committee_engine import run_committee_debate
 
 logger = logging.getLogger(__name__)
 IST = zoneinfo.ZoneInfo("Asia/Kolkata")
@@ -245,6 +251,45 @@ class MirajaneCore:
     ) -> str:
         """Heuristic conversational response matching active persona."""
         q = query.lower()
+
+        # Extract any mentioned Indian ticker from calibrated symbols
+        detected_sym = None
+        for cand in list(CALIBRATED_PRICES.keys()) + ["NIFTY", "BANKNIFTY"]:
+            if cand.lower() in q:
+                detected_sym = cand
+                break
+
+        if "regime" in q or "macro" in q:
+            reg = global_regime_classifier.classify(brent_crude_usd=macro.brent_crude_usd)
+            alloc = reg["allocation"]
+            return (
+                f"◈ [ADAPTIVE REGIME DIAGNOSTIC]\n\n"
+                f"• Active Market Regime: **{reg['active_regime']}** ({alloc['stance']})\n"
+                f"• Macro Stress: {reg['macro_stress_score']}/100 | Price Stress: {reg['price_stress_score']}/100\n"
+                f"• Target Exposure: {alloc['equity_exposure_pct']}% Equities / {alloc['defensive_hedge_pct']}% Defensive Hedge\n"
+                f"• Playbook: {alloc['playbook']}"
+            )
+
+        if detected_sym and ("dcf" in q or "valuation" in q or "intrinsic" in q):
+            dcf = run_dcf_valuation(detected_sym)
+            return (
+                f"◈ [2-STAGE INDIA DCF VALUATION: {dcf['symbol']}]\n\n"
+                f"• Spot Price: ₹{dcf['spot_price']:,.2f} vs Intrinsic Value: **₹{dcf['intrinsic_value']:,.2f}**\n"
+                f"• Margin of Safety: {dcf['margin_of_safety_pct']:+.2f}% ({dcf['verdict']})\n"
+                f"• WACC: {dcf['assumptions']['wacc_pct']}% (India 10Y G-Sec 7.0% + ERP 6.5%) | Terminal g: {dcf['assumptions']['terminal_growth_pct']}%"
+            )
+
+        if detected_sym and ("analyze" in q or "committee" in q or "debate" in q or "thesis" in q):
+            debate = run_committee_debate(detected_sym, persona_id="quant_predator")
+            ens = debate["ensemble_snapshot"]
+            plan = debate["trade_plans"][1]  # Neutral balanced plan
+            return (
+                f"◈ [QUANT COMMITTEE & 5-MODEL ENSEMBLE: {debate['symbol']}]\n\n"
+                f"• Consensus Verdict: **{debate['verdict']}** ({debate['confidence']*100:.0f}% Conviction)\n"
+                f"• Statistical Structure: Hurst={ens['hurst']} ({ens['regime_structure']}) | ADX={ens['adx']} | RSI={ens['rsi_14']}\n"
+                f"• Bull vs Bear Debate: {debate['debate_rounds'][0]['argument'][:110]}...\n"
+                f"• Balanced Trade Plan ({plan['side']}): Entry ₹{plan['entry_price']:,.2f} | SL ₹{plan['stop_loss']:,.2f} | T2 ₹{plan['target_2']:,.2f} (R:R {plan['risk_reward']})"
+            )
 
         if self.mode == MirajaneMode.SATAN_SOUL:
             if "nifty" in q or "banknifty" in q or "market" in q or "trade" in q:

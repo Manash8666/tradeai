@@ -1,0 +1,50 @@
+[
+  {
+    "id": "THS-RELIANCE-01",
+    "symbol": "RELIANCE",
+    "direction": "BUY",
+    "entry_price": 2840.5,
+    "current_price": 2985.4,
+    "return_pct": 5.1,
+    "benchmark_return_pct": 2.4,
+    "excess_alpha_pct": 2.7,
+    "persona": "India Structural Alpha Architect",
+    "rationale": "Jio ARPU expansion + O2C margin recovery post Q3 capex peak.",
+    "invalidation": "Weekly close below \u20b92,720 or Net Debt/EBITDA > 2.0x.",
+    "status": "ACTIVE_OUTPERFORMING",
+    "opened_at": "2026-11-12",
+    "next_review": "3M Checkpoint"
+  },
+  {
+    "id": "THS-TCS-02",
+    "symbol": "TCS",
+    "direction": "BUY",
+    "entry_price": 3990.0,
+    "current_price": 4125.75,
+    "return_pct": 3.4,
+    "benchmark_return_pct": 1.85,
+    "excess_alpha_pct": 1.55,
+    "persona": "ROIC & Governance Compounder",
+    "rationale": "51% ROE fortress balance sheet capturing GenAI BFSI transformation deal wins.",
+    "invalidation": "BFSI constant-currency revenue contraction YoY.",
+    "status": "ACTIVE_OUTPERFORMING",
+    "opened_at": "2026-11-25",
+    "next_review": "1M Checkpoint"
+  },
+  {
+    "id": "THS-TATAMOTORS-03",
+    "symbol": "TATAMOTORS",
+    "direction": "HOLD",
+    "entry_price": 1012.0,
+    "current_price": 985.6,
+    "return_pct": -2.61,
+    "benchmark_return_pct": 1.15,
+    "excess_alpha_pct": -3.76,
+    "persona": "GARP Earnings Catalyst Hunter",
+    "rationale": "Await EU EV demand stabilization & JLR margin re-acceleration before sizing up.",
+    "invalidation": "JLR EBIT margin dropping below 6.5%.",
+    "status": "WATCHLIST_REVIEW",
+    "opened_at": "2026-12-04",
+    "next_review": "1M Checkpoint"
+  }
+]

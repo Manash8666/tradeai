@@ -9,11 +9,12 @@ import {
   TrendingUp,
   Sun,
   Moon,
+  BrainCircuit,
 } from 'lucide-react';
 import { useTheme } from '../store/ThemeContext';
 import { BrokerGatewaySelector } from './BrokerGatewaySelector';
 
-export type ActivePlatformView = 'showcase' | 'live_trading' | 'strategy_builder' | 'mirajane' | 'dashboard';
+export type ActivePlatformView = 'showcase' | 'live_trading' | 'strategy_builder' | 'quant_lab' | 'mirajane' | 'dashboard';
 
 interface HeaderProps {
   currentView?: ActivePlatformView;
@@ -42,6 +43,13 @@ export function Header({ currentView = 'showcase', onSelectView }: HeaderProps) 
       label: 'Strategy Builder',
       count: '32',
       icon: Sliders,
+      accent: 'cyan',
+    },
+    {
+      id: 'quant_lab' as const,
+      label: 'Quant Research Lab',
+      badge: 'PRO',
+      icon: BrainCircuit,
       accent: 'cyan',
     },
     {

@@ -113,12 +113,27 @@ class MirajaneTradeEngine:
             opt_type = "CE" if option_match.group(2).lower() in ["ce", "call"] else "PE"
             symbol = f"{found_symbol}-{strike}-{opt_type}"
 
+        # Target profit extraction (e.g., "target profit of 18k", "target profit of 18000 inr")
+        target_profit_inr = None
+        target_match = re.search(r"(?:target\s*(?:profit)?\s*(?:of)?\s*(?:₹|rs\.?|inr)?\s*([0-9]+(?:\.[0-9]+)?)\s*(k|lakh|cr)?)", text_lower)
+        if target_match:
+            val = float(target_match.group(1))
+            unit = target_match.group(2)
+            if unit == 'k':
+                val *= 1000.0
+            elif unit == 'lakh':
+                val *= 100000.0
+            elif unit == 'cr':
+                val *= 10000000.0
+            target_profit_inr = val
+
         return {
             "action_type": "PLACE_ORDER",
             "side": side,
             "symbol": symbol,
             "quantity": qty,
             "order_type": "MARKET",
+            "target_profit_inr": target_profit_inr,
         }
 
     def _normalize_symbol(self, raw: str) -> str:
@@ -136,6 +151,7 @@ class MirajaneTradeEngine:
         quantity: int,
         order_type: str = "MARKET",
         origin: str = "MIRAJANE_AI",
+        target_profit_inr: Optional[float] = None,
     ) -> Dict[str, Any]:
         """
         Runs SEBI Pre-Trade Risk Controls (PTRC) and prepares the order
@@ -170,12 +186,22 @@ class MirajaneTradeEngine:
         required_margin = est_trade_val * 0.15  # 15% derivative margin proxy
 
         # Target and Stop Loss heuristics
-        if side == "BUY":
-            stop_loss = round(ref_price * 0.990, 2)
-            target = round(ref_price * 1.020, 2)
+        if target_profit_inr and target_profit_inr > 0 and quantity > 0:
+            target_pts = round(target_profit_inr / quantity, 2)
+            sl_pts = round(target_pts / 2.0, 2)
+            if side == "BUY":
+                target = round(ref_price + target_pts, 2)
+                stop_loss = round(ref_price - sl_pts, 2)
+            else:
+                target = round(ref_price - target_pts, 2)
+                stop_loss = round(ref_price + sl_pts, 2)
         else:
-            stop_loss = round(ref_price * 1.010, 2)
-            target = round(ref_price * 0.980, 2)
+            if side == "BUY":
+                stop_loss = round(ref_price * 0.990, 2)
+                target = round(ref_price * 1.020, 2)
+            else:
+                stop_loss = round(ref_price * 1.010, 2)
+                target = round(ref_price * 0.980, 2)
 
         order_id = f"MIRA-{uuid.uuid4().hex[:8].upper()}"
 
@@ -191,6 +217,7 @@ class MirajaneTradeEngine:
             "required_margin_inr": round(required_margin, 2),
             "stop_loss_inr": stop_loss,
             "target_inr": target,
+            "target_profit_inr": target_profit_inr,
             "prepared_at_ist": now_str,
             "timestamp_created": time.time(),
             "expires_in_seconds": 4.0,  # 4000ms SEBI expiration boundary
