@@ -14,12 +14,15 @@ import {
   X,
   Download,
   Cpu,
-  ShieldCheck
+  ShieldCheck,
+  Bot
 } from 'lucide-react';
 import axios from 'axios';
 import { usePortfolioStore } from '../store/portfolioStore';
+import { useSwarmStore } from '../store/swarmStore';
 import { ROLES, useAuthStore } from '../store/authStore';
 import { TradingViewChart } from '../components/TradingViewChart';
+import { MirajaneDeskSidebar, MirajaneSwarmLearningTab } from '../components/MirajaneLiveCopilot';
 import { HftArbitrageMonitor } from '../components/HftArbitrageMonitor';
 import { DealerGexRadar } from '../components/DealerGexRadar';
 import { AlgoSlicingPanel } from '../components/AlgoSlicingPanel';
@@ -121,8 +124,9 @@ export function LiveTradingDesk() {
   const [premarketCues, setPremarketCues] = useState<any>(null);
 
   const [activeTabBottom, setActiveTabBottom] = useState<
-    'positions' | 'orders' | 'hft_arbitrage' | 'dealer_gex' | 'algo_slicing' | 'edge_radar' | 'post_mortem' | 'ledger'
+    'positions' | 'mirajane_swarm' | 'orders' | 'hft_arbitrage' | 'dealer_gex' | 'algo_slicing' | 'edge_radar' | 'post_mortem' | 'ledger'
   >('positions');
+  const [rightDeskMode, setRightDeskMode] = useState<'MIRAJANE' | 'PAPER'>('MIRAJANE');
 
   // Trade Execution State
   const [orderSide, setOrderSide] = useState<'BUY' | 'SELL'>('BUY');
@@ -140,7 +144,26 @@ export function LiveTradingDesk() {
   const perms = ROLES[currentRole].permissions;
 
   // Institutional Engine Data States
-  const { mirajaneTrades, closeMirajaneTrade } = usePortfolioStore();
+  const { mirajaneTrades } = usePortfolioStore();
+  const {
+    connect: connectSwarm,
+    disconnect: disconnectSwarm,
+    syncSymbol: syncSwarmSymbol,
+    closeOrderAndLearn,
+    stagedSetup: mirajaneStagedSetup,
+    wsConnected: swarmWsConnected,
+    learning: mirajaneLearning,
+  } = useSwarmStore();
+
+  useEffect(() => {
+    connectSwarm();
+    return () => disconnectSwarm();
+  }, [connectSwarm, disconnectSwarm]);
+
+  useEffect(() => {
+    syncSwarmSymbol(selectedAsset.code, selectedAsset.spot, selectedAsset.lotSize, selectedAsset.step);
+  }, [selectedAsset.code, selectedAsset.spot, selectedAsset.lotSize, selectedAsset.step, syncSwarmSymbol]);
+
   const activeMirajaneTrade = useMemo(() => {
     return (
       mirajaneTrades.find(
@@ -695,6 +718,22 @@ export function LiveTradingDesk() {
             </span>
           )}
           <button
+            onClick={() => {
+              setRightDeskMode((prev) => (prev === 'MIRAJANE' ? 'PAPER' : 'MIRAJANE'));
+              setActiveTabBottom('mirajane_swarm');
+            }}
+            className={`flex items-center gap-1 px-2 py-0.2 rounded border text-[10px] cursor-pointer ${
+              rightDeskMode === 'MIRAJANE'
+                ? 'bg-[#16A34A]/15 border-[#22C55E]/40 text-[#22C55E]'
+                : 'bg-[#18181C] hover:bg-[#242429] text-[#F4F4F6] border-[#242429]'
+            }`}
+          >
+            <Bot className="w-3 h-3" />
+            <span>
+              Mirajane AI · Gen-{mirajaneLearning?.generation ?? 7} ({swarmWsConnected ? 'LIVE' : 'SYNC'})
+            </span>
+          </button>
+          <button
             onClick={() => setShowNeuroModal(true)}
             className="flex items-center gap-1 px-2 py-0.2 rounded bg-[#18181C] hover:bg-[#242429] text-[#8E8E98] hover:text-[#F4F4F6] border border-[#242429] text-[10px] cursor-pointer"
           >
@@ -722,7 +761,11 @@ export function LiveTradingDesk() {
             height="100%"
             timeframe={selectedHorizon}
             mirajaneTrade={activeMirajaneTrade}
-            onSquareOffTrade={closeMirajaneTrade}
+            onSquareOffTrade={(id) => {
+              closeOrderAndLearn(id, currentCandle.close || selectedAsset.spot).then(() => {
+                fetchAccountAndPositions();
+              });
+            }}
             onTimeframeChange={(tf) => setSelectedHorizon(tf)}
             showIndicatorsToolbar={true}
             showSMCByDefault={true}
@@ -732,9 +775,45 @@ export function LiveTradingDesk() {
           />
         </div>
 
-        {/* ── RIGHT 3 COLUMNS: INSTITUTIONAL PAPER DESK & L2 DEPTH ── */}
+        {/* ── RIGHT 3 COLUMNS: MIRAJANE AI COPILOT / PAPER DESK & L2 DEPTH ── */}
         <div className="xl:col-span-3 flex flex-col gap-2 shrink-0">
-          {/* Institutional Paper Desk */}
+          {/* Desk Mode Switcher */}
+          <div className="grid grid-cols-2 gap-1 p-1 bg-[#111114] border border-[#242429] rounded-md text-[11px] font-mono">
+            <button
+              onClick={() => setRightDeskMode('MIRAJANE')}
+              className={`py-1.5 rounded-[4px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                rightDeskMode === 'MIRAJANE'
+                  ? 'bg-[#18181C] text-[#22C55E] border border-[#34343C] font-semibold'
+                  : 'text-[#8E8E98] hover:text-[#F4F4F6]'
+              }`}
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>MIRAJANE AI</span>
+              {mirajaneStagedSetup && (
+                <span className="w-1.5 h-1.5 rounded-[1px] bg-[#EAB308]" />
+              )}
+            </button>
+            <button
+              onClick={() => setRightDeskMode('PAPER')}
+              className={`py-1.5 rounded-[4px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                rightDeskMode === 'PAPER'
+                  ? 'bg-[#18181C] text-[#F4F4F6] border border-[#34343C] font-semibold'
+                  : 'text-[#8E8E98] hover:text-[#F4F4F6]'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5" />
+              <span>PAPER DESK</span>
+            </button>
+          </div>
+
+          {rightDeskMode === 'MIRAJANE' ? (
+            <MirajaneDeskSidebar
+              activeSymbol={selectedAsset.code}
+              liveSpot={currentCandle.close || selectedAsset.spot}
+              onTradeSynced={fetchAccountAndPositions}
+            />
+          ) : (
+          /* Institutional Paper Desk */
           <div className="p-3 rounded-md bg-[#111114] border border-[#242429] space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-[#242429]">
               <span className="text-xs font-bold text-[#F4F4F6] uppercase tracking-tight">INSTITUTIONAL PAPER DESK</span>
@@ -971,6 +1050,7 @@ export function LiveTradingDesk() {
               </span>
             </button>
           </div>
+          )}
 
           {/* Level 2 Market Depth / Order Book */}
           <div className="p-3 rounded-md bg-[#111114] border border-[#242429] flex-1 flex flex-col">
@@ -1030,6 +1110,7 @@ export function LiveTradingDesk() {
           <div className="flex flex-wrap items-center gap-1">
             {[
               { id: 'positions' as const, label: `Active Positions (${positions.length})` },
+              { id: 'mirajane_swarm' as const, label: 'Mirajane AI & Learning' },
               { id: 'orders' as const, label: 'Pending Orders (0)' },
               { id: 'hft_arbitrage' as const, label: 'HFT Arbitrage' },
               { id: 'dealer_gex' as const, label: 'Dealer GEX & 0DTE' },
@@ -1129,6 +1210,11 @@ export function LiveTradingDesk() {
               </table>
             )}
           </div>
+        )}
+
+        {/* TAB 1B: Mirajane LangGraph Swarm & Continuous Learning */}
+        {activeTabBottom === 'mirajane_swarm' && (
+          <MirajaneSwarmLearningTab activeSymbol={selectedAsset.code} />
         )}
 
         {/* TAB 2: Pending Orders */}

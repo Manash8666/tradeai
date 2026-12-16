@@ -196,6 +196,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   const bbUpperSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
   const bbLowerSeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
   const markersPluginRef = useRef<any>(null);
+  const mirajanePriceLinesRef = useRef<any[]>([]);
 
   // UI state
   const [chartStyle, setChartStyle] = useState<ChartStyleType>('candles');
@@ -769,6 +770,53 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           console.warn('SMC Markers notice:', err);
         }
       }
+
+      // 8b. Mirajane Live Trade Entry / SL / Target Price Lines
+      for (const pl of mirajanePriceLinesRef.current) {
+        try {
+          candleSeriesRef.current.removePriceLine(pl);
+        } catch {
+          // ignore stale line removal
+        }
+      }
+      mirajanePriceLinesRef.current = [];
+      if (mirajaneTrade && mirajaneTrade.active) {
+        try {
+          const entryLine = candleSeriesRef.current.createPriceLine({
+            price: mirajaneTrade.entryPrice,
+            color: '#EAB308',
+            lineWidth: 2,
+            lineStyle: LineStyle.Dashed,
+            axisLabelVisible: true,
+            title: `MIRA ENTRY`,
+          });
+          mirajanePriceLinesRef.current.push(entryLine);
+          if (mirajaneTrade.slPrice > 0) {
+            const slLine = candleSeriesRef.current.createPriceLine({
+              price: mirajaneTrade.slPrice,
+              color: '#EF4444',
+              lineWidth: 1,
+              lineStyle: LineStyle.Dotted,
+              axisLabelVisible: true,
+              title: `MIRA SL`,
+            });
+            mirajanePriceLinesRef.current.push(slLine);
+          }
+          if (mirajaneTrade.targetPrice > 0) {
+            const tgtLine = candleSeriesRef.current.createPriceLine({
+              price: mirajaneTrade.targetPrice,
+              color: '#22C55E',
+              lineWidth: 1,
+              lineStyle: LineStyle.Dotted,
+              axisLabelVisible: true,
+              title: `MIRA TGT`,
+            });
+            mirajanePriceLinesRef.current.push(tgtLine);
+          }
+        } catch {
+          // ignore if series unmounted
+        }
+      }
     }
 
     // Initial default HUD
@@ -787,7 +835,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       changePct: pct,
       timeStr: d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     });
-  }, [formattedData, showVolume, showEMA, showEMA50_200, showVWAP, showBB, smcMarkers]);
+  }, [formattedData, showVolume, showEMA, showEMA50_200, showVWAP, showBB, smcMarkers, mirajaneTrade]);
 
   // Fit Content on Data Change or Mount
   const handleFitContent = useCallback(() => {
@@ -1187,45 +1235,49 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
             })()}
           </svg>
 
-          {/* Mirajane Active Trade Floating HUD */}
+          {/* Mirajane Active Trade Floating HUD (Obsidian & Phosphor) */}
           {mirajaneTrade && mirajaneTrade.active && (
-            <div className="absolute top-3 left-4 z-20 flex flex-wrap items-center gap-2.5 px-3 py-2 rounded-xl bg-black/90 border border-cyan-500/50 shadow-[0_8px_32px_rgba(0,240,255,0.25)] backdrop-blur-md">
+            <div className="absolute top-3 left-4 z-20 flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-md bg-[#111114] border border-[#242429] font-mono tabular-nums">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
-                <span className="text-[11px] font-mono font-black text-cyan-300">
-                  ◈ MIRAJANE LIVE TRADE
+                <span className="w-2 h-2 rounded-[1px] bg-[#EAB308]" />
+                <span className="text-[11px] font-bold text-[#F4F4F6]">
+                  MIRAJANE LIVE TRADE
                 </span>
               </div>
-              <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-black ${
-                mirajaneTrade.side === 'BUY'
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-              }`}>
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded font-bold border ${
+                  mirajaneTrade.side === 'BUY'
+                    ? 'bg-[#16A34A]/15 text-[#22C55E] border-[#22C55E]/30'
+                    : 'bg-[#DC2626]/15 text-[#EF4444] border-[#EF4444]/30'
+                }`}
+              >
                 {mirajaneTrade.side} {mirajaneTrade.quantity} QTY
               </span>
-              <span className="text-[10px] font-mono text-slate-300">
-                Entry: <strong className="text-white">₹{mirajaneTrade.entryPrice.toFixed(2)}</strong>
+              <span className="text-[10px] text-[#8E8E98]">
+                Entry <strong className="text-[#F4F4F6]">₹{mirajaneTrade.entryPrice.toFixed(2)}</strong>
               </span>
-              <span className="text-[10px] font-mono text-slate-300">
-                LTP: <strong className="text-cyan-300">₹{livePrice.toFixed(2)}</strong>
+              <span className="text-[10px] text-[#8E8E98]">
+                LTP <strong className="text-[#EAB308]">₹{livePrice.toFixed(2)}</strong>
               </span>
               {(() => {
                 const diff = (livePrice - mirajaneTrade.entryPrice) * (mirajaneTrade.side === 'BUY' ? 1 : -1);
                 const pnl = diff * mirajaneTrade.quantity;
                 const isProfitable = pnl >= 0;
                 return (
-                  <span className={`text-[11px] font-mono font-black px-2 py-0.5 rounded ${
-                    isProfitable ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'
-                  }`}>
-                    {isProfitable ? '+' : ''}₹{pnl.toFixed(2)} ({((diff / mirajaneTrade.entryPrice) * 100).toFixed(2)}%)
+                  <span
+                    className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
+                      isProfitable ? 'bg-[#16A34A]/15 text-[#22C55E]' : 'bg-[#DC2626]/15 text-[#EF4444]'
+                    }`}
+                  >
+                    {isProfitable ? '+' : '-'}₹{Math.abs(pnl).toFixed(2)} ({((diff / mirajaneTrade.entryPrice) * 100).toFixed(2)}%)
                   </span>
                 );
               })()}
               <button
                 onClick={() => onSquareOffTrade?.(mirajaneTrade.id)}
-                className="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 text-[10px] font-mono font-bold cursor-pointer transition-all active:scale-95"
+                className="px-2 py-0.5 rounded bg-[#DC2626] hover:bg-[#B91C1C] text-[#F4F4F6] text-[10px] font-semibold cursor-pointer transition-colors"
               >
-                SQUARE OFF
+                SQUARE OFF &amp; LEARN
               </button>
             </div>
           )}
