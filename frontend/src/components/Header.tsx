@@ -11,6 +11,7 @@ import { OperatorSessionMenu } from './AntigravityAuthSystem';
 export type ActivePlatformView =
   | 'showcase'
   | 'live_trading'
+  | 'demo_portal'
   | 'strategy_builder'
   | 'quant_lab'
   | 'mirajane'
@@ -33,6 +34,7 @@ export function Header({ currentView = 'live_trading', onSelectView }: HeaderPro
   }[] = [
     { id: 'showcase', label: 'Showcase Hub' },
     { id: 'live_trading', label: 'Live Trading Desk' },
+    { id: 'demo_portal', label: 'Demo Portal', tag: '₹1CR' },
     { id: 'strategy_builder', label: 'Strategy Builder', count: '32' },
     { id: 'quant_lab', label: 'Quant Research', tag: 'PRO' },
     { id: 'mirajane', label: 'Mirajane Voice AI' },
@@ -79,7 +81,7 @@ export function Header({ currentView = 'live_trading', onSelectView }: HeaderPro
               <button
                 key={item.id}
                 onClick={() => onSelectView(item.id)}
-                className={`h-full px-2.5 text-[12px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap border-b-2 ${
+                className={`h-full px-2 text-[12px] font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap border-b-2 ${
                   isActive
                     ? 'bg-[#18181C] text-[#F4F4F6] border-[#22C55E]'
                     : 'text-[#8E8E98] hover:text-[#F4F4F6] border-transparent'

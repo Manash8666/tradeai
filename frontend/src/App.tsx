@@ -4,6 +4,7 @@ import { useAuthStore } from './store/authStore';
 import { Header, type ActivePlatformView } from './components/Header';
 import { CreativeShowcase } from './components/CreativeShowcase';
 import { LiveTradingDesk } from './pages/LiveTradingDesk';
+import { DemoPortalPage } from './pages/DemoPortalPage';
 import { Dashboard } from './pages/Dashboard';
 import { OptionStrategyBuilder } from './components/OptionStrategyBuilder';
 import { QuantResearchStudio } from './components/QuantResearchStudio';
@@ -56,6 +57,12 @@ function App() {
           {currentView === 'live_trading' && (
             <ErrorBoundary fallbackTitle="Live Trading Desk">
               <LiveTradingDesk />
+            </ErrorBoundary>
+          )}
+
+          {currentView === 'demo_portal' && (
+            <ErrorBoundary fallbackTitle="1 Crore INR Demo Account Portal">
+              <DemoPortalPage onGraduateToProduction={() => setCurrentView('live_trading')} />
             </ErrorBoundary>
           )}
 
