@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 import { BrokerGatewaySelector } from './BrokerGatewaySelector';
+import { OperatorSessionMenu } from './AntigravityAuthSystem';
 
 export type ActivePlatformView =
   | 'showcase'
@@ -101,9 +102,11 @@ export function Header({ currentView = 'live_trading', onSelectView }: HeaderPro
         </nav>
       )}
 
-      {/* ── RIGHT: Compact Broker Block + Consolidated System Health Popover ── */}
+      {/* ── RIGHT: Compact Broker Block + Consolidated System Health Popover + Operator Pill ── */}
       <div className="flex items-center gap-2 shrink-0 relative">
         <BrokerGatewaySelector />
+
+        <OperatorSessionMenu />
 
         <button
           onClick={() => setHealthOpen((prev) => !prev)}

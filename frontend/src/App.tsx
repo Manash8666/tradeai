@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ThemeProvider } from './store/ThemeContext';
+import { useAuthStore } from './store/authStore';
 import { Header, type ActivePlatformView } from './components/Header';
 import { CreativeShowcase } from './components/CreativeShowcase';
 import { LiveTradingDesk } from './pages/LiveTradingDesk';
@@ -8,9 +9,37 @@ import { OptionStrategyBuilder } from './components/OptionStrategyBuilder';
 import { QuantResearchStudio } from './components/QuantResearchStudio';
 import { MirajaneBotPanel } from './components/MirajaneBotPanel';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import {
+  SignInGateView,
+  TerminalLockOverlay,
+  RoleGovernanceModal,
+  SignOutConfirmModal,
+} from './components/AntigravityAuthSystem';
 
 function App() {
   const [currentView, setCurrentView] = useState<ActivePlatformView>('live_trading');
+  const { authState, lockTerminal } = useAuthStore();
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        if (useAuthStore.getState().authState === 'SIGNED_IN') {
+          lockTerminal();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lockTerminal]);
+
+  if (authState === 'SIGNED_OUT') {
+    return (
+      <ThemeProvider>
+        <SignInGateView />
+      </ThemeProvider>
+    );
+  }
 
   return (
     <ThemeProvider>
@@ -93,6 +122,9 @@ function App() {
             </ErrorBoundary>
           )}
         </main>
+        {authState === 'LOCKED' && <TerminalLockOverlay />}
+        <RoleGovernanceModal />
+        <SignOutConfirmModal />
       </div>
     </ThemeProvider>
   );

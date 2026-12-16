@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 import { usePortfolioStore } from '../store/portfolioStore';
+import { ROLES, useAuthStore } from '../store/authStore';
 import { TradingViewChart } from '../components/TradingViewChart';
 import { HftArbitrageMonitor } from '../components/HftArbitrageMonitor';
 import { DealerGexRadar } from '../components/DealerGexRadar';
@@ -133,6 +134,10 @@ export function LiveTradingDesk() {
   const [targetPoints, setTargetPoints] = useState<number>(60);
   const [isExecuting, setIsExecuting] = useState<boolean>(false);
   const [execMessage, setExecMessage] = useState<string | null>(null);
+
+  // RBAC & Session Clearance
+  const { currentRole, envMode } = useAuthStore();
+  const perms = ROLES[currentRole].permissions;
 
   // Institutional Engine Data States
   const { mirajaneTrades, closeMirajaneTrade } = usePortfolioStore();
@@ -443,6 +448,10 @@ export function LiveTradingDesk() {
 
   // Execute Order via Institutional Paper Engine
   const handleExecuteTrade = async () => {
+    if (!perms.paperDesk) {
+      setExecMessage(`RBAC LOCK: ${currentRole} has read-only execution clearance.`);
+      return;
+    }
     setIsExecuting(true);
     setExecMessage(null);
 
@@ -633,8 +642,17 @@ export function LiveTradingDesk() {
 
           <button
             onClick={handleDownloadSebiReport}
-            className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#18181C] hover:bg-[#242429] text-[#F4F4F6] border border-[#242429] text-[10px] cursor-pointer"
-            title="Download Official SEBI EOD Margin Allocation CSV"
+            disabled={!perms.sebiAudit}
+            className={`flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] ${
+              perms.sebiAudit
+                ? 'bg-[#18181C] hover:bg-[#242429] text-[#F4F4F6] border-[#242429] cursor-pointer'
+                : 'bg-[#09090B] text-[#565660] border-[#242429] cursor-not-allowed'
+            }`}
+            title={
+              perms.sebiAudit
+                ? 'Download Official SEBI EOD Margin Allocation CSV'
+                : `Locked for role ${currentRole}`
+            }
           >
             <Download className="w-3 h-3 text-[#8E8E98]" />
             <span>SEBI EOD</span>
@@ -720,9 +738,23 @@ export function LiveTradingDesk() {
           <div className="p-3 rounded-md bg-[#111114] border border-[#242429] space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-[#242429]">
               <span className="text-xs font-bold text-[#F4F4F6] uppercase tracking-tight">INSTITUTIONAL PAPER DESK</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#18181C] text-[#8E8E98] border border-[#242429]">
-                SEBI 1-TOUCH
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                    !perms.paperDesk
+                      ? 'bg-[#DC2626]/10 text-[#EF4444] border-[#DC2626]/40'
+                      : envMode === 'LIVE' && !perms.liveOms
+                      ? 'bg-[#EAB308]/10 text-[#EAB308] border-[#EAB308]/40'
+                      : 'bg-[#18181C] text-[#8E8E98] border-[#242429]'
+                  }`}
+                >
+                  {!perms.paperDesk
+                    ? `READ-ONLY · ${currentRole}`
+                    : envMode === 'LIVE' && perms.liveOms
+                    ? 'LIVE OMS · 1-TOUCH'
+                    : 'SEBI 1-TOUCH'}
+                </span>
+              </div>
             </div>
 
             {/* Direction Switcher (BUY vs SELL) */}
@@ -914,24 +946,26 @@ export function LiveTradingDesk() {
             {/* 1-Touch SEBI Execution CTA (Flat Fill, Zero Outer Glow) */}
             <button
               onClick={handleExecuteTrade}
-              disabled={isExecuting || accountSummary?.risk_state === 'FROZEN'}
-              className={`w-full py-2.5 rounded font-sans text-xs font-semibold tracking-wide uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                accountSummary?.risk_state === 'FROZEN'
+              disabled={isExecuting || accountSummary?.risk_state === 'FROZEN' || !perms.paperDesk}
+              className={`w-full py-2.5 rounded font-sans text-xs font-semibold tracking-wide uppercase flex items-center justify-center gap-2 transition-colors ${
+                accountSummary?.risk_state === 'FROZEN' || !perms.paperDesk
                   ? 'bg-[#18181C] text-[#565660] cursor-not-allowed border border-[#242429]'
                   : orderSide === 'BUY'
-                  ? 'bg-[#16A34A] hover:bg-[#15803D] text-[#F4F4F6]'
-                  : 'bg-[#DC2626] hover:bg-[#B91C1C] text-[#F4F4F6]'
+                  ? 'bg-[#16A34A] hover:bg-[#15803D] text-[#F4F4F6] cursor-pointer'
+                  : 'bg-[#DC2626] hover:bg-[#B91C1C] text-[#F4F4F6] cursor-pointer'
               }`}
             >
               {isExecuting ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              ) : accountSummary?.risk_state === 'FROZEN' ? (
+              ) : accountSummary?.risk_state === 'FROZEN' || !perms.paperDesk ? (
                 <Lock className="w-3.5 h-3.5 text-[#EF4444]" />
               ) : (
                 <Shield className="w-3.5 h-3.5" />
               )}
               <span>
-                {accountSummary?.risk_state === 'FROZEN'
+                {!perms.paperDesk
+                  ? `RBAC LOCKED (${currentRole})`
+                  : accountSummary?.risk_state === 'FROZEN'
                   ? 'CIRCUIT BREAKER LOCKED'
                   : `PLACE ${orderSide} ORDER · ${lotCount * selectedAsset.lotSize} QTY`}
               </span>
