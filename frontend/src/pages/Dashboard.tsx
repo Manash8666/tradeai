@@ -79,26 +79,26 @@ export function Dashboard() {
   ];
 
   return (
-    <div className="w-full min-h-screen bg-[#05070c] bg-grid-pattern text-slate-100 p-6 md:p-8 space-y-6">
+    <div className="w-full min-h-screen bg-[#09090B] text-[#F4F4F6] p-4 md:p-5 space-y-4">
       {/* ── TOP COCKPIT TELEMETRY BAR ── */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-[#0c1017]/95 via-[#080d16]/95 to-[#0b121e]/95 border border-white/[0.08] shadow-[0_12px_36px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+      <div className="p-4 rounded-md bg-[#111114] border border-[#242429]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Desk Identification */}
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center shadow-[0_0_20px_rgba(0,255,136,0.15)]">
-              <Terminal className="w-6 h-6 text-emerald-400" />
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded bg-[#18181C] border border-[#34343C] flex items-center justify-center">
+              <Terminal className="w-4 h-4 text-[#22C55E]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-syne text-xl font-black text-white tracking-tight">
+                <h1 className="text-base font-bold text-[#F4F4F6] tracking-tight">
                   INSTITUTIONAL QUANT COMMAND TERMINAL
                 </h1>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#18181C] text-[#22C55E] border border-[#242429]">
                   DESK #1 · {healthStatus.status.toUpperCase()} · v{healthStatus.version}
                 </span>
               </div>
-              <p className="text-xs font-mono text-slate-400 mt-0.5">
-                Sub-50µs PyO3 Rust HFT OMS · SEBI April 1, 2026 HITL 1-Touch Barrier · ClickHouse Audit Hash
+              <p className="text-[11px] font-mono text-[#8E8E98] mt-0.5">
+                Sub-50µs PyO3 Rust HFT OMS · SEBI 2026 HITL 1-Touch Barrier · Audit Hash Conserved
               </p>
             </div>
           </div>

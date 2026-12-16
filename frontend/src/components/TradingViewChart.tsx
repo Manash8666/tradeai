@@ -33,8 +33,6 @@ import {
   BarChart2,
   Trash2,
   Check,
-  ArrowUpRight,
-  ArrowDownRight,
 } from 'lucide-react';
 
 export interface ChartCandle {
@@ -176,7 +174,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   mirajaneTrade,
   onSquareOffTrade,
   onTimeframeChange,
-  onQuickTrade,
+  onQuickTrade: _onQuickTrade,
   className = '',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -206,7 +204,6 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeDrawingTool, setActiveDrawingTool] = useState<DrawingToolType>('cursor');
-  const [quickLots, setQuickLots] = useState(1);
   const [countdown, setCountdown] = useState('00:45');
   const [tickFlash, setTickFlash] = useState<'up' | 'down' | null>(null);
 
@@ -431,39 +428,39 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       width: container.clientWidth || 800,
       height: typeof height === 'number' ? height : container.clientHeight || 540,
       layout: {
-        background: { type: ColorType.Solid, color: '#07090e' },
-        textColor: '#94a3b8',
+        background: { type: ColorType.Solid, color: '#09090B' },
+        textColor: '#8E8E98',
         fontSize: 11,
-        fontFamily: "'JetBrains Mono', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        fontFamily: "'JetBrains Mono', monospace",
       },
       grid: {
-        vertLines: { color: 'rgba(255, 255, 255, 0.03)' },
-        horzLines: { color: 'rgba(255, 255, 255, 0.03)' },
+        vertLines: { color: '#18181C' },
+        horzLines: { color: '#18181C' },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
         vertLine: {
-          color: 'rgba(56, 189, 248, 0.45)',
+          color: 'rgba(142, 142, 152, 0.45)',
           width: 1,
           style: LineStyle.Dashed,
-          labelBackgroundColor: '#0f172a',
+          labelBackgroundColor: '#18181C',
         },
         horzLine: {
-          color: 'rgba(56, 189, 248, 0.45)',
+          color: 'rgba(142, 142, 152, 0.45)',
           width: 1,
           style: LineStyle.Dashed,
-          labelBackgroundColor: '#0f172a',
+          labelBackgroundColor: '#18181C',
         },
       },
       rightPriceScale: {
-        borderColor: 'rgba(255, 255, 255, 0.08)',
+        borderColor: '#242429',
         scaleMargins: {
           top: 0.08,
           bottom: 0.22,
         },
       },
       timeScale: {
-        borderColor: 'rgba(255, 255, 255, 0.08)',
+        borderColor: '#242429',
         timeVisible: true,
         secondsVisible: false,
         barSpacing: 9,
@@ -501,21 +498,21 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       areaSeriesRef.current = areaSeries;
     } else if (chartStyle === 'bars') {
       const barSeries = chart.addSeries(BarSeries, {
-        upColor: '#10b981',
-        downColor: '#f43f5e',
+        upColor: '#16A34A',
+        downColor: '#DC2626',
       });
       barSeriesRef.current = barSeries;
     } else {
       // Default: Candlesticks
       const candleSeries = chart.addSeries(CandlestickSeries, {
-        upColor: '#10b981',
-        downColor: '#f43f5e',
+        upColor: '#16A34A',
+        downColor: '#DC2626',
         borderVisible: true,
-        borderColor: '#10b981',
-        borderUpColor: '#10b981',
-        borderDownColor: '#f43f5e',
-        wickUpColor: '#10b981',
-        wickDownColor: '#f43f5e',
+        borderColor: '#16A34A',
+        borderUpColor: '#16A34A',
+        borderDownColor: '#DC2626',
+        wickUpColor: '#22C55E',
+        wickDownColor: '#EF4444',
       });
       candleSeriesRef.current = candleSeries;
     }
@@ -851,54 +848,51 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
   const timeframes = ['1s', '5s', '15s', '1m', '3m', '5m', '15m', '30m', '1h', '1D'];
 
-  const askPrice = Number((livePrice + 0.15).toFixed(2));
-  const bidPrice = Number((livePrice - 0.15).toFixed(2));
-
   return (
     <div
-      className={`relative w-full flex flex-col bg-[#07090e] rounded-xl border border-white/[0.08] overflow-hidden select-none ${
+      className={`relative w-full flex flex-col bg-[#111114] rounded-md border border-[#242429] overflow-hidden select-none ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none border-none h-screen' : ''
       } ${className}`}
       style={{ height: isFullscreen ? '100vh' : typeof height === 'number' ? `${height}px` : height }}
     >
-      {/* ── 1. PRIMARY TOP TRADINGVIEW MENUBAR ── */}
-      <div className="w-full px-3 py-2 bg-[#090d16] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono shrink-0">
-        {/* Left Section: Symbol, Live Status, Timeframes, Chart Style */}
-        <div className="flex items-center gap-2.5 flex-wrap">
+      {/* ── 1. UNIFIED TOP CHART TOOLBAR (h-9 / 36px) ── */}
+      <div className="w-full h-9 px-3 bg-[#111114] border-b border-[#242429] flex items-center justify-between gap-2 text-xs font-mono tabular-nums shrink-0">
+        {/* Left Section: Symbol, Live Price, Timeframes, Chart Style, Indicators */}
+        <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
           {/* Symbol & Live Tape Status */}
-          <div className="flex items-center gap-2">
-            <span className="font-black text-white tracking-wider text-xs flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="font-semibold text-[#F4F4F6] text-xs flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-[1px] bg-[#22C55E]" />
               NSE:{symbol}
             </span>
             <span
-              className={`px-2 py-0.5 rounded font-extrabold text-[11px] transition-colors ${
+              className={`px-1.5 py-0.5 rounded font-bold text-[11px] ${
                 tickFlash === 'up'
-                  ? 'bg-emerald-500/30 text-emerald-300'
+                  ? 'bg-[#16A34A]/25 text-[#22C55E]'
                   : tickFlash === 'down'
-                  ? 'bg-rose-500/30 text-rose-300'
-                  : 'bg-white/[0.06] text-white'
+                  ? 'bg-[#DC2626]/25 text-[#EF4444]'
+                  : 'bg-[#18181C] text-[#F4F4F6] border border-[#242429]'
               }`}
             >
               ₹{livePrice.toFixed(2)}
             </span>
-            <span className="text-[10px] text-emerald-400 font-bold hidden sm:inline">
+            <span className="text-[10px] text-[#22C55E] font-semibold hidden sm:inline">
               +{priceChange.diff.toFixed(2)} (+{priceChange.pct.toFixed(2)}%)
             </span>
           </div>
 
-          <div className="h-4 w-px bg-white/[0.1] hidden sm:block" />
+          <div className="h-4 w-px bg-[#242429] hidden sm:block shrink-0" />
 
           {/* Timeframe Switcher */}
-          <div className="flex items-center bg-black/50 rounded-lg p-0.5 border border-white/[0.06]">
+          <div className="flex items-center bg-[#09090B] rounded p-0.5 border border-[#242429] shrink-0">
             {timeframes.map((tf) => (
               <button
                 key={tf}
                 onClick={() => onTimeframeChange?.(tf)}
-                className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
+                className={`px-1.5 py-0.5 rounded-[3px] text-[10px] font-semibold cursor-pointer ${
                   timeframe === tf
-                    ? 'bg-emerald-500 text-black shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                    ? 'bg-[#18181C] text-[#F4F4F6]'
+                    : 'text-[#8E8E98] hover:text-[#F4F4F6]'
                 }`}
               >
                 {tf}
@@ -906,22 +900,22 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
             ))}
           </div>
 
-          <div className="h-4 w-px bg-white/[0.1] hidden sm:block" />
+          <div className="h-4 w-px bg-[#242429] hidden sm:block shrink-0" />
 
           {/* Chart Style Dropdown */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => setShowStyleMenu(!showStyleMenu)}
-              className="flex items-center gap-1 px-2 py-1 rounded bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/[0.06] text-[10px] font-bold cursor-pointer"
+              className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#18181C] hover:bg-[#242429] text-[#F4F4F6] border border-[#242429] text-[10px] font-medium cursor-pointer"
               title="Change Chart Style"
             >
-              <BarChart2 className="w-3 h-3 text-cyan-400" />
+              <BarChart2 className="w-3 h-3 text-[#8E8E98]" />
               <span className="capitalize">{chartStyle.replace('_', ' ')}</span>
-              <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
+              <ChevronDown className="w-2.5 h-2.5 text-[#8E8E98]" />
             </button>
 
             {showStyleMenu && (
-              <div className="absolute left-0 mt-1.5 w-36 rounded-lg bg-[#0c111c] border border-white/[0.12] shadow-2xl p-1 z-50">
+              <div className="absolute left-0 mt-1 w-36 rounded bg-[#111114] border border-[#34343C] p-1 z-50">
                 {(['candles', 'heikin_ashi', 'line', 'area', 'bars'] as ChartStyleType[]).map((st) => (
                   <button
                     key={st}
@@ -929,14 +923,14 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
                       setChartStyle(st);
                       setShowStyleMenu(false);
                     }}
-                    className={`w-full text-left px-2 py-1 rounded text-[11px] capitalize flex items-center justify-between cursor-pointer ${
+                    className={`w-full text-left px-2 py-1 rounded-[3px] text-[11px] capitalize flex items-center justify-between cursor-pointer ${
                       chartStyle === st
-                        ? 'bg-cyan-500/20 text-cyan-300 font-bold'
-                        : 'text-slate-300 hover:bg-white/[0.05]'
+                        ? 'bg-[#18181C] text-[#F4F4F6] font-semibold'
+                        : 'text-[#8E8E98] hover:bg-[#18181C]'
                     }`}
                   >
                     <span>{st.replace('_', ' ')}</span>
-                    {chartStyle === st && <Check className="w-3 h-3 text-cyan-400" />}
+                    {chartStyle === st && <Check className="w-3 h-3 text-[#22C55E]" />}
                   </button>
                 ))}
               </div>
@@ -946,136 +940,95 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           {/* Indicators Modal Trigger */}
           <button
             onClick={() => setShowIndicatorsModal(!showIndicatorsModal)}
-            className="flex items-center gap-1.5 px-2 py-1 rounded bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[10px] font-bold cursor-pointer transition-all"
+            className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#18181C] hover:bg-[#242429] text-[#F4F4F6] border border-[#242429] text-[10px] font-medium cursor-pointer shrink-0"
             title="Technical Indicators & Quant Overlays"
           >
-            <Activity className="w-3 h-3 text-purple-400" />
-            <span>fx Indicators</span>
-            <span className="w-4 h-4 rounded-full bg-purple-500/30 text-purple-200 text-[9px] flex items-center justify-center font-bold">
-              {[showEMA, showEMA50_200, showVWAP, showBB, showVolume, showSMC].filter(Boolean).length}
+            <Activity className="w-3 h-3 text-[#EAB308]" />
+            <span>Indicators</span>
+            <span className="text-[#EAB308] font-bold">
+              ({[showEMA, showEMA50_200, showVWAP, showBB, showVolume, showSMC].filter(Boolean).length})
             </span>
           </button>
         </div>
 
-        {/* Center / Right Section: On-Chart Quick Trading Desk & Tools */}
-        <div className="flex items-center gap-2">
-          {/* Quick On-Chart Instant Execution Ticket */}
-          <div className="flex items-center bg-black/60 rounded-xl p-1 border border-white/[0.08] gap-1.5 shadow-inner">
-            {/* Quick Lots Input */}
-            <div className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] text-slate-400 font-mono">
-              <span>Lots:</span>
-              <input
-                type="number"
-                min="1"
-                max="50"
-                value={quickLots}
-                onChange={(e) => setQuickLots(Math.max(1, parseInt(e.target.value) || 1))}
-                className="w-8 text-center bg-white/[0.08] border border-white/[0.1] rounded text-white font-bold text-[10px]"
-              />
-            </div>
+        {/* Right Section: Utility Tools Only (Zero Duplicate Buy/Sell Controls) */}
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            onClick={handleFitContent}
+            className="p-1 rounded bg-[#18181C] text-[#8E8E98] hover:text-[#F4F4F6] border border-[#242429] cursor-pointer"
+            title="Auto Scale & Fit Content"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+          </button>
 
-            {/* Quick Buy Button */}
-            <button
-              onClick={() => onQuickTrade?.('BUY', askPrice, quickLots)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] cursor-pointer transition-all shadow-md shadow-emerald-500/20 active:scale-95"
-              title={`Instantly Buy at Ask ₹${askPrice}`}
-            >
-              <ArrowUpRight className="w-3.5 h-3.5 stroke-[3]" />
-              <span>BUY</span>
-              <span className="font-mono text-[10px] opacity-90">₹{askPrice.toFixed(2)}</span>
-            </button>
+          <button
+            onClick={handleScreenshot}
+            className="p-1 rounded bg-[#18181C] text-[#8E8E98] hover:text-[#F4F4F6] border border-[#242429] cursor-pointer"
+            title="Capture Chart Snapshot"
+          >
+            <Camera className="w-3.5 h-3.5" />
+          </button>
 
-            {/* Quick Sell Button */}
-            <button
-              onClick={() => onQuickTrade?.('SELL', bidPrice, quickLots)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-black text-[11px] cursor-pointer transition-all shadow-md shadow-rose-500/20 active:scale-95"
-              title={`Instantly Sell at Bid ₹${bidPrice}`}
-            >
-              <ArrowDownRight className="w-3.5 h-3.5 stroke-[3]" />
-              <span>SELL</span>
-              <span className="font-mono text-[10px] opacity-90">₹{bidPrice.toFixed(2)}</span>
-            </button>
-          </div>
+          <button
+            onClick={() => setShowSettingsModal(!showSettingsModal)}
+            className="p-1 rounded bg-[#18181C] text-[#8E8E98] hover:text-[#F4F4F6] border border-[#242429] cursor-pointer"
+            title="Chart Display Settings"
+          >
+            <Settings className="w-3.5 h-3.5" />
+          </button>
 
-          {/* Utility Tools */}
-          <div className="flex items-center gap-1">
-            <button
-              onClick={handleFitContent}
-              className="p-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer border border-white/[0.06]"
-              title="Auto Scale & Fit Content"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={handleScreenshot}
-              className="p-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer border border-white/[0.06]"
-              title="Capture Chart Snapshot"
-            >
-              <Camera className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => setShowSettingsModal(!showSettingsModal)}
-              className="p-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer border border-white/[0.06]"
-              title="Chart Display Settings"
-            >
-              <Settings className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer border border-white/[0.06]"
-              title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Mode'}
-            >
-              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-            </button>
-          </div>
+          <button
+            onClick={() => setIsFullscreen(!isFullscreen)}
+            className="p-1 rounded bg-[#18181C] text-[#8E8E98] hover:text-[#F4F4F6] border border-[#242429] cursor-pointer"
+            title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Mode'}
+          >
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+          </button>
         </div>
       </div>
 
-      {/* ── 2. DYNAMIC OHLCV & INDICATORS HUD STRIP ── */}
-      <div className="w-full px-3 py-1 bg-[#070b12] border-b border-white/[0.04] flex items-center justify-between text-[11px] font-mono text-slate-400 shrink-0 overflow-x-auto">
+      {/* ── 2. DYNAMIC OHLCV TELEMETRY RIBBON (h-7 / 28px) ── */}
+      <div className="w-full h-7 px-3 bg-[#111114] border-b border-[#242429]/70 flex items-center justify-between text-[11px] font-mono tabular-nums text-[#8E8E98] shrink-0 overflow-x-auto no-scrollbar">
         {activeLegend ? (
           <div className="flex items-center gap-3 whitespace-nowrap">
             <span>
-              O: <strong className="text-slate-200">{activeLegend.open.toFixed(2)}</strong>
+              O <strong className="text-[#F4F4F6]">{activeLegend.open.toFixed(2)}</strong>
             </span>
             <span>
-              H: <strong className="text-emerald-400">{activeLegend.high.toFixed(2)}</strong>
+              H <strong className="text-[#22C55E]">{activeLegend.high.toFixed(2)}</strong>
             </span>
             <span>
-              L: <strong className="text-rose-400">{activeLegend.low.toFixed(2)}</strong>
+              L <strong className="text-[#EF4444]">{activeLegend.low.toFixed(2)}</strong>
             </span>
             <span>
-              C: <strong className={activeLegend.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}>{activeLegend.close.toFixed(2)}</strong>
+              C <strong className={activeLegend.change >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}>{activeLegend.close.toFixed(2)}</strong>
             </span>
-            <span className={activeLegend.change >= 0 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+            <span className={activeLegend.change >= 0 ? 'text-[#22C55E] font-semibold' : 'text-[#EF4444] font-semibold'}>
               {activeLegend.change >= 0 ? '+' : ''}{activeLegend.change.toFixed(2)} ({activeLegend.changePct >= 0 ? '+' : ''}{activeLegend.changePct.toFixed(2)}%)
             </span>
             <span>
-              Vol: <strong className="text-slate-200">{(activeLegend.volume / 1000).toFixed(1)}k</strong>
+              Vol <strong className="text-[#F4F4F6]">{(activeLegend.volume / 1000).toFixed(1)}k</strong>
             </span>
           </div>
         ) : (
-          <span className="text-slate-500">Connecting to high-frequency NSE L2 market tape...</span>
+          <span className="text-[#565660]">Syncing NSE tape...</span>
         )}
 
         {/* Live Candle Countdown Timer */}
-        <div className="flex items-center gap-2 text-cyan-300 font-bold shrink-0">
-          <Clock className="w-3 h-3 text-cyan-400" />
-          <span>Bar Close: {countdown}</span>
+        <div className="flex items-center gap-1.5 text-[#8E8E98] shrink-0">
+          <Clock className="w-3 h-3 text-[#565660]" />
+          <span>Bar Close: <strong className="text-[#F4F4F6]">{countdown}</strong></span>
         </div>
       </div>
 
-      {/* ── 3. MAIN WORKSPACE: LEFT DRAWING TOOLBAR + CHART CANVAS ── */}
+      {/* ── 3. MAIN WORKSPACE: 36px LEFT DRAWING RAIL + CHART CANVAS ── */}
       <div className="flex-1 w-full h-full flex relative overflow-hidden">
-        {/* Left Vertical Drawing Toolbar */}
-        <div className="w-10 bg-[#090d16] border-r border-white/[0.06] flex flex-col items-center py-2 gap-1.5 shrink-0 z-20">
+        {/* Left Vertical Drawing Toolbar (36px) */}
+        <div className="w-9 bg-[#0D0D10] border-r border-[#242429] flex flex-col items-center py-2 gap-1.5 shrink-0 z-20">
           <button
             onClick={() => setActiveDrawingTool('cursor')}
-            className={`p-2 rounded-lg transition-all cursor-pointer ${
-              activeDrawingTool === 'cursor' ? 'bg-cyan-500 text-black shadow-md' : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+            className={`w-7 h-7 rounded flex items-center justify-center cursor-pointer ${
+              activeDrawingTool === 'cursor' ? 'bg-[#18181C] text-[#F4F4F6] border border-[#34343C]' : 'text-[#565660] hover:text-[#F4F4F6]'
             }`}
             title="Crosshair Cursor"
           >
@@ -1084,8 +1037,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
           <button
             onClick={() => setActiveDrawingTool('trendline')}
-            className={`p-2 rounded-lg transition-all cursor-pointer ${
-              activeDrawingTool === 'trendline' ? 'bg-cyan-500 text-black shadow-md' : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+            className={`w-7 h-7 rounded flex items-center justify-center cursor-pointer ${
+              activeDrawingTool === 'trendline' ? 'bg-[#18181C] text-[#F4F4F6] border border-[#34343C]' : 'text-[#565660] hover:text-[#F4F4F6]'
             }`}
             title="Draw Trendline (Click start & end)"
           >
@@ -1094,8 +1047,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
           <button
             onClick={() => setActiveDrawingTool('horizontal')}
-            className={`p-2 rounded-lg transition-all cursor-pointer ${
-              activeDrawingTool === 'horizontal' ? 'bg-cyan-500 text-black shadow-md' : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+            className={`w-7 h-7 rounded flex items-center justify-center cursor-pointer ${
+              activeDrawingTool === 'horizontal' ? 'bg-[#18181C] text-[#F4F4F6] border border-[#34343C]' : 'text-[#565660] hover:text-[#F4F4F6]'
             }`}
             title="Horizontal Support/Resistance Ray (Click on chart)"
           >
@@ -1104,8 +1057,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
           <button
             onClick={() => setActiveDrawingTool('fibonacci')}
-            className={`p-2 rounded-lg transition-all cursor-pointer ${
-              activeDrawingTool === 'fibonacci' ? 'bg-cyan-500 text-black shadow-md' : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+            className={`w-7 h-7 rounded flex items-center justify-center cursor-pointer ${
+              activeDrawingTool === 'fibonacci' ? 'bg-[#18181C] text-[#F4F4F6] border border-[#34343C]' : 'text-[#565660] hover:text-[#F4F4F6]'
             }`}
             title="Fibonacci Retracement"
           >
@@ -1114,15 +1067,15 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
           <button
             onClick={() => setActiveDrawingTool('risk_reward')}
-            className={`p-2 rounded-lg transition-all cursor-pointer ${
-              activeDrawingTool === 'risk_reward' ? 'bg-cyan-500 text-black shadow-md' : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+            className={`w-7 h-7 rounded flex items-center justify-center cursor-pointer ${
+              activeDrawingTool === 'risk_reward' ? 'bg-[#18181C] text-[#F4F4F6] border border-[#34343C]' : 'text-[#565660] hover:text-[#F4F4F6]'
             }`}
             title="Long/Short Risk-Reward Box"
           >
             <Sliders className="w-3.5 h-3.5" />
           </button>
 
-          <div className="w-5 h-px bg-white/[0.08] my-1" />
+          <div className="w-5 h-px bg-[#242429] my-1" />
 
           {/* Clear Annotations */}
           <button
@@ -1130,7 +1083,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
               setHorizontalLevels([]);
               setTrendlines([]);
             }}
-            className="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
+            className="w-7 h-7 rounded flex items-center justify-center text-[#565660] hover:text-[#EF4444] mt-auto cursor-pointer"
             title="Clear All Drawings"
           >
             <Trash2 className="w-3.5 h-3.5" />

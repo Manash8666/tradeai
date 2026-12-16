@@ -464,33 +464,33 @@ export function QuantResearchStudio() {
   };
 
   return (
-    <div className="max-w-[1520px] mx-auto p-4 sm:p-6 lg:p-8 space-y-5">
+    <div className="max-w-[1520px] mx-auto p-3 sm:p-4 space-y-3">
       {/* Header Banner */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-[#0c1017] via-[#09111e] to-[#0a131f] border border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xl">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/30 flex items-center justify-center">
-            <Compass className="w-6 h-6 text-cyan-400" />
+      <div className="p-3.5 rounded-md bg-[#111114] border border-[#242429] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded bg-[#18181C] border border-[#34343C] flex items-center justify-center shrink-0">
+            <Compass className="w-4 h-4 text-[#22C55E]" />
           </div>
           <div>
-            <h1 className="font-syne text-xl sm:text-2xl font-black text-white tracking-tight uppercase">
+            <h1 className="text-base font-bold text-[#F4F4F6] tracking-tight uppercase">
               QUANT RESEARCH &amp; COMMITTEE STUDIO
             </h1>
-            <p className="text-xs font-mono text-slate-400 mt-0.5">
+            <p className="text-[11px] font-mono text-[#8E8E98] mt-0.5">
               Multi-Persona Adversarial Committee · 5-Model Hurst Ensemble · Adaptive Regime Shield · Monte Carlo Validation · India DCF &amp; Risk X-Ray
             </p>
           </div>
         </div>
 
-        {/* Global Ticker & Refresh Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Global Ticker Selector */}
+        <div className="flex flex-wrap items-center gap-1">
           {NSE_UNIVERSE.map((sym) => (
             <button
               key={sym}
               onClick={() => setSelectedSymbol(sym)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
                 selectedSymbol === sym
-                  ? 'bg-cyan-500 text-slate-950 shadow-[0_0_16px_rgba(6,182,212,0.4)]'
-                  : 'bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] border border-white/[0.06]'
+                  ? 'bg-[#16A34A] text-[#F4F4F6]'
+                  : 'bg-[#18181C] text-[#8E8E98] hover:text-[#F4F4F6] border border-[#242429]'
               }`}
             >
               {sym}
@@ -499,8 +499,8 @@ export function QuantResearchStudio() {
         </div>
       </div>
 
-      {/* Sub-Navigation Pills */}
-      <div className="flex flex-wrap gap-2 p-1.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+      {/* Sub-Navigation Tabs */}
+      <div className="flex flex-wrap gap-1 p-1 rounded-md bg-[#111114] border border-[#242429]">
         {[
           { id: 'committee' as const, label: 'Investor Committee & 3 Trade Plans', icon: Brain },
           { id: 'regime_ensemble' as const, label: '5-Model Ensemble & Adaptive Regime', icon: Activity },
@@ -514,13 +514,13 @@ export function QuantResearchStudio() {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-lg'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                  ? 'bg-[#18181C] text-[#F4F4F6] border border-[#34343C]'
+                  : 'text-[#8E8E98] hover:text-[#F4F4F6] border border-transparent'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#22C55E]' : 'text-[#565660]'}`} />
               {t.label}
             </button>
           );
@@ -541,10 +541,10 @@ export function QuantResearchStudio() {
                     setSelectedPersona(p.id);
                     runCommittee(selectedSymbol, p.id);
                   }}
-                  className={`p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                  className={`p-3 rounded text-left border transition-all cursor-pointer ${
                     active
                       ? 'bg-cyan-500/15 border-cyan-500/50 text-white'
-                      : 'bg-[#0c1017] border-white/[0.07] text-slate-400 hover:border-white/[0.18]'
+                      : 'bg-[#111114] border-[#242429] text-slate-400 hover:border-white/[0.18]'
                   }`}
                 >
                   <div className="text-[10px] font-bold text-cyan-400">{p.style}</div>
@@ -556,7 +556,7 @@ export function QuantResearchStudio() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Left: Consensus Summary & Checklist */}
-            <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-4">
+            <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase">COMMITTEE VERDICT · {committeeData.symbol}</span>
@@ -595,7 +595,7 @@ export function QuantResearchStudio() {
               )}
 
               {/* Dimension Scores */}
-              <div className="space-y-2 pt-2 border-t border-white/[0.06]">
+              <div className="space-y-2 pt-2 border-t border-[#242429]">
                 <div className="text-[10px] text-slate-400 uppercase font-bold">DIMENSION SCORECARD</div>
                 {Object.entries(committeeData.dimension_scores || {}).map(([dim, val]: [string, any]) => (
                   <div key={dim} className="space-y-1">
@@ -614,7 +614,7 @@ export function QuantResearchStudio() {
               </div>
 
               {/* Checklist */}
-              <div className="space-y-2 pt-2 border-t border-white/[0.06]">
+              <div className="space-y-2 pt-2 border-t border-[#242429]">
                 <div className="text-[10px] text-slate-400 uppercase font-bold">PERSONA CHECKLIST</div>
                 {(committeeData.checklist_results || []).map((c: any, idx: number) => (
                   <div key={idx} className="flex items-start gap-2 text-[11px] text-slate-300">
@@ -630,7 +630,7 @@ export function QuantResearchStudio() {
 
               <button
                 onClick={handleSaveThesis}
-                className="w-full py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> COMMIT THESIS TO MEMORY LEDGER
               </button>
@@ -642,7 +642,7 @@ export function QuantResearchStudio() {
             {/* Right 2 Columns: Multi-Round Debate + 3 Risk-Profiled Execution Plans */}
             <div className="lg:col-span-2 space-y-4">
               {/* Adversarial Debate Log */}
-              <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-3">
+              <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-white uppercase flex items-center gap-2">
                     <Scale className="w-4 h-4 text-emerald-400" />
@@ -654,7 +654,7 @@ export function QuantResearchStudio() {
                 </div>
                 <div className="space-y-2.5">
                   {(committeeData.debate_rounds || []).map((r: any) => (
-                    <div key={r.round} className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-1">
+                    <div key={r.round} className="p-3 rounded bg-white/[0.02] border border-[#242429] space-y-1">
                       <div className="text-[10px] font-bold text-cyan-400">
                         ROUND {r.round} · {r.speaker}
                       </div>
@@ -669,10 +669,10 @@ export function QuantResearchStudio() {
                 {(committeeData.trade_plans || []).map((plan: any) => (
                   <div
                     key={plan.profile}
-                    className={`p-4 rounded-2xl border space-y-2.5 ${
+                    className={`p-4 rounded-md border space-y-2.5 ${
                       plan.profile === 'NEUTRAL'
                         ? 'bg-cyan-500/10 border-cyan-500/40'
-                        : 'bg-[#0c1017] border-white/[0.08]'
+                        : 'bg-[#111114] border-[#242429]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -706,7 +706,7 @@ export function QuantResearchStudio() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 font-mono">
           {/* 5-Model Ensemble */}
           {ensembleData && (
-            <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-4">
+            <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase">5-MODEL WEIGHTED ENSEMBLE · {ensembleData.symbol}</span>
@@ -720,14 +720,14 @@ export function QuantResearchStudio() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] flex justify-between text-xs">
+              <div className="p-3 rounded bg-white/[0.03] border border-[#242429] flex justify-between text-xs">
                 <span>Statistical Regime: <strong className="text-emerald-400">{ensembleData.regime_structure}</strong></span>
                 <span>Bull +{ensembleData.bull_score} vs Bear -{ensembleData.bear_score}</span>
               </div>
 
               <div className="space-y-2.5">
                 {(ensembleData.votes || []).map((v: any) => (
-                  <div key={v.model} className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05] space-y-1">
+                  <div key={v.model} className="p-3 rounded bg-white/[0.02] border border-[#242429] space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="uppercase font-bold text-white">{v.model.replace('_', ' ')} ({Math.round(v.weight * 100)}%)</span>
                       <span
@@ -751,7 +751,7 @@ export function QuantResearchStudio() {
 
           {/* 2-Axis Adaptive Regime Classifier */}
           {regimeData && (
-            <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-4">
+            <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase">2-AXIS ADAPTIVE REGIME SHIELD (HYSTERESIS)</span>
@@ -763,17 +763,17 @@ export function QuantResearchStudio() {
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <div className="p-3 rounded bg-white/[0.03] border border-[#242429]">
                   <span className="text-[10px] text-slate-400">MACRO STRESS SCORE</span>
                   <div className="text-xl font-black text-white mt-0.5">{regimeData.macro_stress_score} / 100</div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <div className="p-3 rounded bg-white/[0.03] border border-[#242429]">
                   <span className="text-[10px] text-slate-400">PRICE STRUCTURE STRESS</span>
                   <div className="text-xl font-black text-white mt-0.5">{regimeData.price_stress_score} / 100</div>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1 text-xs">
+              <div className="p-3.5 rounded bg-emerald-500/10 border border-emerald-500/30 space-y-1 text-xs">
                 <div className="font-bold text-emerald-300">
                   TARGET ALLOCATION: {regimeData.allocation?.equity_exposure_pct}% EQUITIES / {regimeData.allocation?.defensive_hedge_pct}% HEDGE
                 </div>
@@ -781,7 +781,7 @@ export function QuantResearchStudio() {
               </div>
 
               {/* Interactive Macro Stress Simulator Sliders */}
-              <div className="space-y-3 pt-2 border-t border-white/[0.06]">
+              <div className="space-y-3 pt-2 border-t border-[#242429]">
                 <div className="text-[10px] text-slate-400 uppercase font-bold">INTERACTIVE REGIME STRESS SIMULATOR</div>
                 <div className="grid grid-cols-2 gap-3 text-[11px]">
                   <label className="space-y-1">
@@ -866,7 +866,7 @@ export function QuantResearchStudio() {
       {/* ── TAB 3: WALK-FORWARD BACKTEST & MONTE CARLO VALIDATOR ── */}
       {activeTab === 'monte_carlo' && backtestData && (
         <div className="space-y-4 font-mono">
-          <div className="p-4 rounded-2xl bg-[#0c1017] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-md bg-[#111114] border border-[#242429] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="text-xs font-bold text-slate-300">STRATEGY ENGINE:</span>
               {['AMQS_MOMENTUM', 'ORB_VWAP', 'RSI_MEAN_REV'].map((st) => (
@@ -906,7 +906,7 @@ export function QuantResearchStudio() {
               { label: 'WIN RATE', val: `${backtestData.metrics?.win_rate_pct}% (${backtestData.metrics?.total_trades} tr)`, col: 'text-white' },
               { label: 'STT + GST FRICTION', val: `₹${(backtestData.statutory_costs?.total || 0).toLocaleString('en-IN')}`, col: 'text-amber-400' },
             ].map((k) => (
-              <div key={k.label} className="p-3.5 rounded-xl bg-[#0c1017] border border-white/[0.07]">
+              <div key={k.label} className="p-3.5 rounded bg-[#111114] border border-[#242429]">
                 <div className="text-[10px] text-slate-400">{k.label}</div>
                 <div className={`text-sm font-black mt-1 ${k.col}`}>{k.val}</div>
               </div>
@@ -915,7 +915,7 @@ export function QuantResearchStudio() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Equity Curve */}
-            <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-3">
+            <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-3">
               <div className="text-xs font-bold text-white uppercase">ZERO LOOK-AHEAD EQUITY CURVE (NET OF NSE TAXES)</div>
               <div className="h-[240px] w-full min-w-0">
                 <ResponsiveContainer width="100%" height={235} minWidth={0}>
@@ -931,7 +931,7 @@ export function QuantResearchStudio() {
             </div>
 
             {/* Monte Carlo Fan Chart */}
-            <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-3">
+            <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-3">
               <div className="flex justify-between items-center text-xs">
                 <span className="font-bold text-white uppercase">MONTE CARLO PERMUTATION FAN ({backtestData.monte_carlo?.n_simulations || 400} PATHS)</span>
                 <span className="text-cyan-400">p-value: {backtestData.monte_carlo?.p_value_sharpe ?? '0.04'}</span>
@@ -956,7 +956,7 @@ export function QuantResearchStudio() {
           {/* Walk-Forward Fold Stability */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {(backtestData.walk_forward_folds || []).map((f: any) => (
-              <div key={f.fold} className="p-3 rounded-xl bg-[#0c1017] border border-white/[0.07] flex justify-between items-center text-xs">
+              <div key={f.fold} className="p-3 rounded bg-[#111114] border border-[#242429] flex justify-between items-center text-xs">
                 <span className="text-slate-400">WALK-FORWARD FOLD #{f.fold}</span>
                 <span className={f.return_pct >= 0 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
                   {f.return_pct >= 0 ? '+' : ''}{f.return_pct}% (SR {f.sharpe})
@@ -971,7 +971,7 @@ export function QuantResearchStudio() {
       {activeTab === 'risk_pairs' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 font-mono">
           {riskXrayData && (
-            <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-4">
+            <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-white uppercase">PORTFOLIO RISK X-RAY (HHI · VAR · COMPONENT VOL)</span>
                 <span className="text-xs text-emerald-400 font-bold">
@@ -979,15 +979,15 @@ export function QuantResearchStudio() {
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <div className="p-3 rounded bg-white/[0.03] border border-[#242429]">
                   <span className="text-[10px] text-slate-400">ANN. VOLATILITY</span>
                   <div className="text-base font-black text-white">{riskXrayData.portfolio_summary?.annualized_volatility_pct}%</div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <div className="p-3 rounded bg-white/[0.03] border border-[#242429]">
                   <span className="text-[10px] text-slate-400">DIV. BENEFIT</span>
                   <div className="text-base font-black text-emerald-400">+{riskXrayData.portfolio_summary?.diversification_benefit_pct}%</div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <div className="p-3 rounded bg-white/[0.03] border border-[#242429]">
                   <span className="text-[10px] text-slate-400">95% DAILY CVaR</span>
                   <div className="text-base font-black text-rose-400">
                     -₹{(riskXrayData.tail_risk?.cvar_95_inr_per_10L || 0).toLocaleString('en-IN')}
@@ -996,7 +996,7 @@ export function QuantResearchStudio() {
               </div>
               <div className="space-y-2">
                 {(riskXrayData.holdings_xray || []).map((h: any) => (
-                  <div key={h.symbol} className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.05] flex items-center justify-between text-xs">
+                  <div key={h.symbol} className="p-2.5 rounded-lg bg-white/[0.02] border border-[#242429] flex items-center justify-between text-xs">
                     <span className="font-bold text-white">{h.symbol} ({h.weight_pct}%)</span>
                     <span className="text-slate-400">Vol {h.annualized_vol_pct}%</span>
                     <span className="text-cyan-400 font-bold">Risk Share: {h.risk_contribution_pct}%</span>
@@ -1006,14 +1006,14 @@ export function QuantResearchStudio() {
             </div>
           )}
 
-          <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-3">
+          <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-white uppercase">NSE SECTORAL COINTEGRATION PAIRS SCANNER</span>
               <span className="text-[10px] text-cyan-400">OLS HEDGE · OU HALF-LIFE</span>
             </div>
             <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
               {pairsData.map((p) => (
-                <div key={`${p.stock_a}-${p.stock_b}`} className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-1 text-xs">
+                <div key={`${p.stock_a}-${p.stock_b}`} className="p-3 rounded bg-white/[0.02] border border-[#242429] space-y-1 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-white">{p.stock_a} / {p.stock_b} <span className="text-[10px] text-slate-400">({p.sector})</span></span>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${p.signal !== 'NO_SIGNAL' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/[0.06] text-slate-400'}`}>
@@ -1036,7 +1036,7 @@ export function QuantResearchStudio() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 font-mono">
           {/* India DCF */}
           {dcfData && (
-            <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-3">
+            <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-3">
               <span className="text-[10px] text-slate-400 uppercase">2-STAGE INDIA DCF VALUATION · {dcfData.symbol}</span>
               <div className="flex items-baseline justify-between">
                 <div>
@@ -1050,7 +1050,7 @@ export function QuantResearchStudio() {
               <div className="text-[11px] text-slate-400">
                 WACC: {dcfData.assumptions?.wacc_pct}% · Growth: {dcfData.assumptions?.growth_rate_pct}% · Term g: {dcfData.assumptions?.terminal_growth_pct}%
               </div>
-              <div className="pt-2 border-t border-white/[0.06] space-y-1.5">
+              <div className="pt-2 border-t border-[#242429] space-y-1.5">
                 <div className="text-[10px] text-slate-400 font-bold">WACC × GROWTH SENSITIVITY MATRIX (₹)</div>
                 {(dcfData.sensitivity_grid || []).slice(0, 4).map((row: any) => (
                   <div key={row.wacc_pct} className="grid grid-cols-4 gap-1 text-[10px]">
@@ -1067,7 +1067,7 @@ export function QuantResearchStudio() {
           )}
 
           {/* PineScript Strategy Blueprint */}
-          <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-3">
+          <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-white uppercase flex items-center gap-1.5">
                 <Code2 className="w-4 h-4 text-cyan-400" /> STRATEGY PINESCRIPT v5
@@ -1097,7 +1097,7 @@ export function QuantResearchStudio() {
               <div className="space-y-2">
                 <div className="text-xs font-bold text-white">{activeStrat.name}</div>
                 <p className="text-[11px] text-slate-400">{activeStrat.summary}</p>
-                <pre className="p-2.5 rounded-xl bg-black/70 border border-white/[0.08] text-[10px] text-emerald-300 overflow-x-auto max-h-[160px]">
+                <pre className="p-2.5 rounded bg-black/70 border border-[#242429] text-[10px] text-emerald-300 overflow-x-auto max-h-[160px]">
                   {activeStrat.pinescript}
                 </pre>
               </div>
@@ -1105,7 +1105,7 @@ export function QuantResearchStudio() {
           </div>
 
           {/* Persistent Thesis Ledger */}
-          <div className="p-5 rounded-2xl bg-[#0c1017] border border-white/[0.08] space-y-3">
+          <div className="p-5 rounded-md bg-[#111114] border border-[#242429] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-white uppercase flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-emerald-400" /> THESIS MEMORY LEDGER
@@ -1116,7 +1116,7 @@ export function QuantResearchStudio() {
             </div>
             <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
               {(thesesPayload.theses || []).map((t: any) => (
-                <div key={t.id} className="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-1 text-[11px]">
+                <div key={t.id} className="p-2.5 rounded bg-white/[0.02] border border-[#242429] space-y-1 text-[11px]">
                   <div className="flex justify-between font-bold">
                     <span className="text-white">{t.symbol} · {t.direction}</span>
                     <span className={t.return_pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}>

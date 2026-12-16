@@ -7,8 +7,6 @@ import {
   Plus,
   Minus,
   RefreshCw,
-  Sun,
-  Clock,
   CheckCircle2,
   Lock,
   Scale,
@@ -114,30 +112,11 @@ const DEFAULT_CONTEXTUAL_EVENTS = [
   },
 ];
 
-// The 15 Mandatory Lookback Horizons
-const LOOKBACK_HORIZONS = [
-  { id: '1h', label: '1H', desc: '1 Hour (1m)' },
-  { id: '3h', label: '3H', desc: '3 Hours (3m)' },
-  { id: '6h', label: '6H', desc: '6 Hours (5m)' },
-  { id: '12h', label: '12H', desc: '12 Hours (10m)' },
-  { id: '24h', label: '24H', desc: '24 Hours (15m)' },
-  { id: '48h', label: '48H', desc: '48 Hours (30m)' },
-  { id: '72h', label: '72H', desc: '72 Hours (1h)' },
-  { id: '10d', label: '10D', desc: '10 Days (2h)' },
-  { id: '15d', label: '15D', desc: '15 Days (4h)' },
-  { id: '30d', label: '30D', desc: '30 Days (Daily)' },
-  { id: '45d', label: '45D', desc: '45 Days (Daily)' },
-  { id: '60d', label: '60D', desc: '60 Days (Daily)' },
-  { id: '90d', label: '90D', desc: '90 Days (Quarterly)' },
-  { id: '180d', label: '180D', desc: '180 Days (Half-Yearly)' },
-  { id: '365d', label: '365D', desc: '365 Days (Annual)' },
-];
-
 export function LiveTradingDesk() {
   const [selectedAsset, setSelectedAsset] = useState<AssetClass>(ASSET_CLASSES[0]);
   const [selectedHorizon, setSelectedHorizon] = useState<string>('1h');
   const [candles, setCandles] = useState<Candle[]>([]);
-  const [isLoadingCandles, setIsLoadingCandles] = useState<boolean>(false);
+  const [_isLoadingCandles, setIsLoadingCandles] = useState<boolean>(false);
   const [premarketCues, setPremarketCues] = useState<any>(null);
 
   const [activeTabBottom, setActiveTabBottom] = useState<
@@ -595,215 +574,129 @@ export function LiveTradingDesk() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#05070c] bg-grid-pattern text-slate-100 flex flex-col font-sans">
-      {/* ── 1. LIVE MORNING PRE-MARKET STRIP ── */}
-      <div className="w-full bg-[#080c14] border-b border-white/[0.08] px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-bold">
-            <Sun className="w-3.5 h-3.5" />
-            LIVE MORNING TRADING · 05 NOV 2026 (WEEKLY EXPIRY)
-          </span>
-          <span className="text-slate-400 hidden sm:inline">
-            GIFT Nifty Opening Gap:{' '}
-            <strong className="text-emerald-400 font-bold">
-              +{premarketCues?.gift_nifty_gap?.points || 112.5} pts (+{premarketCues?.gift_nifty_gap?.percent || 0.47}%)
-            </strong>
-          </span>
+    <div className="w-full min-h-[calc(100vh-44px)] bg-[#09090B] text-[#F4F4F6] flex flex-col font-sans">
+      {/* ── LAYER 2: PORTFOLIO KPI & INLINE INDEX TICKER STRIP (h-9 / 36px) ── */}
+      <div className="w-full h-9 bg-[#09090B] border-b border-[#242429] px-3 flex items-center justify-between gap-3 text-[11px] font-mono tabular-nums overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] text-[#565660]">VIRTUAL CASH</span>
+            <span className="text-[#F4F4F6] font-semibold">
+              ₹{(accountSummary?.cash_balance || 1_000_000.0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+            </span>
+          </div>
+          <span className="h-3.5 w-px bg-[#242429]" />
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] text-[#565660]">TOTAL EQUITY</span>
+            <span className="text-[#F4F4F6] font-semibold">
+              ₹{(accountSummary?.total_equity || 1_000_000.0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+            </span>
+          </div>
+          <span className="h-3.5 w-px bg-[#242429]" />
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] text-[#565660]">UNREALIZED P&amp;L</span>
+            <span className={`font-semibold ${(accountSummary?.unrealized_net_pnl || 0) >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
+              {(accountSummary?.unrealized_net_pnl || 0) >= 0 ? '+' : ''}
+              ₹{(accountSummary?.unrealized_net_pnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+            </span>
+          </div>
+          <span className="h-3.5 w-px bg-[#242429]" />
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] text-[#565660]">CHARGES</span>
+            <span className="text-[#8E8E98]">
+              ₹{(accountSummary?.total_statutory_charges || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowNeuroModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold text-[11px] cursor-pointer transition-all"
-            title="Inspect Deterministic Risk Supervisor Invariants"
-          >
-            <Cpu className="w-3.5 h-3.5 text-purple-400" />
-            <span>NEURO RISK GATE</span>
-          </button>
+        {/* Inline Watchlist Strip + SEBI EOD Export */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {ASSET_CLASSES.map((asset) => {
+            const isSelected = selectedAsset.code === asset.code;
+            return (
+              <button
+                key={asset.code}
+                onClick={() => setSelectedAsset(asset)}
+                className={`px-1.5 py-0.5 rounded flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                  isSelected ? 'bg-[#18181C] border border-[#34343C]' : 'hover:bg-[#111114] border border-transparent'
+                }`}
+              >
+                <span className={isSelected ? 'text-[#F4F4F6] font-semibold' : 'text-[#8E8E98]'}>{asset.symbol}</span>
+                <span className="text-[#F4F4F6]">{asset.spot.toFixed(2)}</span>
+                <span className={asset.change >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}>
+                  {asset.change >= 0 ? '+' : ''}{asset.changePct}%
+                </span>
+              </button>
+            );
+          })}
+
+          <span className="h-3.5 w-px bg-[#242429] mx-0.5" />
 
           <button
             onClick={handleDownloadSebiReport}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[11px] cursor-pointer transition-all"
+            className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#18181C] hover:bg-[#242429] text-[#F4F4F6] border border-[#242429] text-[10px] cursor-pointer"
             title="Download Official SEBI EOD Margin Allocation CSV"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-400" />
-            <span>SEBI EOD CSV</span>
-          </button>
-
-          <button
-            onClick={() => setShowNewsRadar(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold text-[11px] cursor-pointer transition-all"
-          >
-            <Zap className="w-3.5 h-3.5 text-cyan-400" />
-            <span>MACRO NEWS RADAR ({allContextualEvents.length})</span>
+            <Download className="w-3 h-3 text-[#8E8E98]" />
+            <span>SEBI EOD</span>
           </button>
 
           <button
             onClick={handleResetAccount}
-            className="flex items-center gap-1 px-2 py-1 rounded bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/[0.08] text-[10px] cursor-pointer transition-all"
+            className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#18181C] hover:bg-[#242429] text-[#8E8E98] hover:text-[#F4F4F6] border border-[#242429] text-[10px] cursor-pointer"
             title="Reset Virtual Account to ₹10,00,000"
           >
             <RefreshCw className="w-3 h-3" />
-            <span>RESET PORTFOLIO</span>
+            <span>RESET</span>
           </button>
         </div>
       </div>
 
-      {/* ── 2. INSTITUTIONAL CAPITAL & TIERED RISK RIBBON ── */}
-      <div className="w-full bg-[#0a0e19] border-b border-white/[0.06] px-4 py-2.5 flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
-        <div className="flex flex-wrap items-center gap-5">
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase">VIRTUAL CASH</span>
-            <div className="text-sm font-bold text-white">
-              ₹{(accountSummary?.cash_balance || 1_000_000.0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase">TOTAL EQUITY</span>
-            <div className="text-sm font-bold text-cyan-400">
-              ₹{(accountSummary?.total_equity || 1_000_000.0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase">UNREALIZED P&L (NET)</span>
-            <div
-              className={`text-sm font-bold ${
-                (accountSummary?.unrealized_net_pnl || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'
-              }`}
-            >
-              {(accountSummary?.unrealized_net_pnl || 0) >= 0 ? '+' : ''}
-              ₹{(accountSummary?.unrealized_net_pnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase">STATUTORY CHARGES PAID</span>
-            <div className="text-sm font-bold text-slate-300">
-              ₹{(accountSummary?.total_statutory_charges || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-            </div>
-          </div>
-        </div>
-
-        {/* Risk State & Double Entry Ledger Badges */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.03] border border-white/[0.06]">
-            <Scale className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-[10px] text-slate-300">LEDGER AUDIT:</span>
-            <span className="text-[10px] font-bold text-emerald-400">
-              {accountSummary?.ledger_audit?.status === 'CONSERVED' ? 'CONSERVED (100%)' : 'CONSERVED'}
-            </span>
-          </div>
-
-          <div
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-[10px] border ${
-              accountSummary?.risk_state === 'FROZEN'
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse'
-                : accountSummary?.risk_state === 'WARNING'
-                ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-            }`}
-          >
-            {accountSummary?.risk_state === 'FROZEN' ? (
-              <Lock className="w-3 h-3 text-rose-400" />
-            ) : (
-              <Shield className="w-3 h-3 text-emerald-400" />
-            )}
-            <span>RISK STATE: {accountSummary?.risk_state || 'HEALTHY'}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 3. ASSET WATCHLIST CAROUSEL ── */}
-      <div className="w-full bg-[#070a12] border-b border-white/[0.06] px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        {ASSET_CLASSES.map((asset) => {
-          const isSelected = selectedAsset.code === asset.code;
-          return (
-            <button
-              key={asset.code}
-              onClick={() => setSelectedAsset(asset)}
-              className={`flex items-center gap-2.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap text-xs font-mono ${
-                isSelected
-                  ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-white border border-emerald-500/40 shadow-sm'
-                  : 'bg-white/[0.02] text-slate-400 hover:text-white hover:bg-white/[0.05] border border-white/[0.04]'
-              }`}
-            >
-              <span className="font-bold">{asset.symbol}</span>
-              <span className="text-white">₹{asset.spot.toFixed(2)}</span>
-              <span className={`text-[10px] font-bold ${asset.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                {asset.change >= 0 ? '+' : ''}{asset.changePct}%
+      {/* ── LAYER 3: SLIM SESSION & MACRO CATALYST STRIP (h-7 / 28px) ── */}
+      <div className="w-full h-7 bg-[#111114] border-b border-[#242429] px-3 flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums shrink-0">
+        <div className="flex items-center gap-2 truncate">
+          <span className="w-1.5 h-1.5 rounded-[1px] bg-[#22C55E] shrink-0" />
+          <span className="text-[#F4F4F6] font-medium shrink-0">LIVE MORNING TRADING · WEEKLY EXPIRY</span>
+          <span className="text-[#242429]">|</span>
+          <span className="text-[#8E8E98] shrink-0">
+            GIFT Nifty <strong className="text-[#22C55E]">+{premarketCues?.gift_nifty_gap?.points || 112.5} (+{premarketCues?.gift_nifty_gap?.percent || 0.47}%)</strong>
+          </span>
+          {contextualSentiment && Array.isArray(contextualSentiment.catalysts) && contextualSentiment.catalysts.length > 0 && (
+            <>
+              <span className="text-[#242429] hidden md:inline">|</span>
+              <span className="text-[#EAB308] hidden md:inline truncate">
+                Macro Catalyst: {contextualSentiment.catalysts[0]?.headline}
               </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── 4. CONTEXTUAL EVENT CATALYST BANNER ── */}
-      {contextualSentiment && Array.isArray(contextualSentiment.catalysts) && contextualSentiment.catalysts.length > 0 && (
-        <div className="mx-3 mt-2 px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-950/40 to-slate-900/60 border border-cyan-500/25 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-          <div className="flex items-center gap-2">
-            <span
-              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                (contextualSentiment.sentiment_label || '').includes('BEARISH')
-                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                  : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-              }`}
-            >
-              {contextualSentiment.sentiment_label || 'NEUTRAL'} ({(contextualSentiment.composite_sentiment_score || 0) > 0 ? '+' : ''}
-              {contextualSentiment.composite_sentiment_score || 0})
-            </span>
-            <span className="text-slate-300">
-              <strong>Macro Catalyst:</strong> {contextualSentiment.catalysts[0]?.headline || 'Tape balanced'}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 text-[11px] text-cyan-300">
-            <span className="bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
-              Tactical Play: <strong>{contextualSentiment.catalysts[0]?.actionable_play || 'Trade with trend'}</strong>
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* ── 5. TIMEFRAME HORIZONS BAR ── */}
-      <div className="px-3 pt-2 pb-1 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06]">
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
-          <div className="flex items-center gap-1 text-[11px] font-mono text-slate-400 mr-2">
-            <Clock className="w-3 h-3 text-emerald-400" />
-            <span className="font-bold">HORIZON:</span>
-          </div>
-          {LOOKBACK_HORIZONS.map((h) => {
-            const isSelected = selectedHorizon === h.id;
-            return (
-              <button
-                key={h.id}
-                onClick={() => setSelectedHorizon(h.id)}
-                title={h.desc}
-                className={`px-2 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  isSelected
-                    ? 'bg-emerald-500 text-black shadow-sm'
-                    : 'bg-white/[0.02] text-slate-400 hover:text-white hover:bg-white/[0.06]'
-                }`}
-              >
-                {h.label}
-              </button>
-            );
-          })}
+            </>
+          )}
         </div>
 
-        {isLoadingCandles && (
-          <div className="flex items-center gap-1 text-slate-400 text-[10px]">
-            <RefreshCw className="w-3 h-3 animate-spin text-emerald-400" />
-            <span>Loading {selectedHorizon} candles...</span>
-          </div>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {contextualSentiment?.catalysts?.[0]?.actionable_play && (
+            <span className="px-1.5 py-0.2 rounded bg-[#EAB308]/10 border border-[#EAB308]/30 text-[#EAB308] text-[10px] hidden sm:inline">
+              {contextualSentiment.catalysts[0].actionable_play}
+            </span>
+          )}
+          <button
+            onClick={() => setShowNeuroModal(true)}
+            className="flex items-center gap-1 px-2 py-0.2 rounded bg-[#18181C] hover:bg-[#242429] text-[#8E8E98] hover:text-[#F4F4F6] border border-[#242429] text-[10px] cursor-pointer"
+          >
+            <Cpu className="w-3 h-3 text-[#EAB308]" />
+            <span>Neuro Gate</span>
+          </button>
+          <button
+            onClick={() => setShowNewsRadar(true)}
+            className="flex items-center gap-1 px-2 py-0.2 rounded bg-[#18181C] hover:bg-[#242429] text-[#F4F4F6] border border-[#242429] text-[10px] cursor-pointer"
+          >
+            <Zap className="w-3 h-3 text-[#EAB308]" />
+            <span>Macro Radar ({allContextualEvents.length})</span>
+          </button>
+        </div>
       </div>
 
-      {/* ── 6. TRADING COCKPIT (CHART + TICKET + DEPTH) ── */}
-      <div className="flex-1 flex flex-col xl:flex-row p-3 gap-3 overflow-hidden">
-        {/* ── LEFT & CENTER: HARDWARE-ACCELERATED 60 FPS TRADINGVIEW CANVAS CHART ── */}
-        <div className="flex-1 flex flex-col rounded-2xl bg-[#07090e] border border-white/[0.08] shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl overflow-hidden min-h-[520px]">
+      {/* ── MAIN WORKSPACE: 12-COLUMN CSS GRID (LEFT 9 CHARTS · RIGHT 3 PAPER DESK) ── */}
+      <div className="flex-1 grid grid-cols-1 xl:grid-cols-12 p-2 gap-2 overflow-hidden">
+        {/* ── LEFT 9 COLUMNS: TRADINGVIEW CANVAS CHART ── */}
+        <div className="xl:col-span-9 flex flex-col rounded-md bg-[#111114] border border-[#242429] overflow-hidden min-h-[520px]">
           <TradingViewChart
             symbol={selectedAsset.symbol}
             candles={candles}
@@ -813,11 +706,6 @@ export function LiveTradingDesk() {
             mirajaneTrade={activeMirajaneTrade}
             onSquareOffTrade={closeMirajaneTrade}
             onTimeframeChange={(tf) => setSelectedHorizon(tf)}
-            onQuickTrade={(side, _price, lots) => {
-              setOrderSide(side);
-              setLotCount(lots);
-              handleExecuteTrade();
-            }}
             showIndicatorsToolbar={true}
             showSMCByDefault={true}
             showVolumeByDefault={true}
@@ -826,28 +714,25 @@ export function LiveTradingDesk() {
           />
         </div>
 
-        {/* ── RIGHT COLUMN: FAST TRADE EXECUTION TICKET & DEPTH ── */}
-        <div className="w-full xl:w-[390px] flex flex-col gap-3 shrink-0">
-          {/* Fast Execution Order Ticket */}
-          <div className="p-4 rounded-2xl bg-[#0c1017]/95 border border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl space-y-3.5">
-            <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-emerald-400" />
-                <span className="font-syne text-sm font-bold text-white uppercase">INSTITUTIONAL PAPER DESK</span>
-              </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
+        {/* ── RIGHT 3 COLUMNS: INSTITUTIONAL PAPER DESK & L2 DEPTH ── */}
+        <div className="xl:col-span-3 flex flex-col gap-2 shrink-0">
+          {/* Institutional Paper Desk */}
+          <div className="p-3 rounded-md bg-[#111114] border border-[#242429] space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-[#242429]">
+              <span className="text-xs font-bold text-[#F4F4F6] uppercase tracking-tight">INSTITUTIONAL PAPER DESK</span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#18181C] text-[#8E8E98] border border-[#242429]">
                 SEBI 1-TOUCH
               </span>
             </div>
 
-            {/* Side Selector (BUY vs SELL) */}
-            <div className="grid grid-cols-2 gap-2 p-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
+            {/* Direction Switcher (BUY vs SELL) */}
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#09090B] rounded border border-[#242429]">
               <button
                 onClick={() => setOrderSide('BUY')}
-                className={`py-2 rounded-lg text-xs font-sans font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                className={`py-1.5 rounded-[4px] text-xs font-sans flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   orderSide === 'BUY'
-                    ? 'bg-emerald-500 text-black shadow-[0_0_16px_rgba(0,255,136,0.3)]'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#16A34A] text-[#F4F4F6] font-semibold'
+                    : 'text-[#8E8E98] hover:text-[#F4F4F6]'
                 }`}
               >
                 <TrendingUp className="w-3.5 h-3.5" />
@@ -855,10 +740,10 @@ export function LiveTradingDesk() {
               </button>
               <button
                 onClick={() => setOrderSide('SELL')}
-                className={`py-2 rounded-lg text-xs font-sans font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                className={`py-1.5 rounded-[4px] text-xs font-sans flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   orderSide === 'SELL'
-                    ? 'bg-rose-500 text-white shadow-[0_0_16px_rgba(255,51,102,0.3)]'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#DC2626] text-[#F4F4F6] font-semibold'
+                    : 'text-[#8E8E98] hover:text-[#F4F4F6]'
                 }`}
               >
                 <TrendingDown className="w-3.5 h-3.5" />
@@ -866,15 +751,15 @@ export function LiveTradingDesk() {
               </button>
             </div>
 
-            {/* Product & Order Type Chips */}
+            {/* Product & Order Type Matrix */}
             <div className="grid grid-cols-2 gap-2">
-              <div className="flex bg-white/[0.02] p-1 rounded-lg border border-white/[0.06]">
+              <div className="flex bg-[#09090B] p-0.5 rounded border border-[#242429]">
                 {(['MIS', 'NRML'] as const).map((p) => (
                   <button
                     key={p}
                     onClick={() => setProductType(p)}
-                    className={`flex-1 py-1 text-[11px] font-mono font-bold rounded transition-all cursor-pointer ${
-                      productType === p ? 'bg-white/10 text-white' : 'text-slate-400'
+                    className={`flex-1 py-1 text-[10px] font-mono rounded-[3px] cursor-pointer ${
+                      productType === p ? 'bg-[#18181C] text-[#F4F4F6] font-semibold' : 'text-[#8E8E98]'
                     }`}
                   >
                     {p}
@@ -882,13 +767,13 @@ export function LiveTradingDesk() {
                 ))}
               </div>
 
-              <div className="flex bg-white/[0.02] p-1 rounded-lg border border-white/[0.06]">
+              <div className="flex bg-[#09090B] p-0.5 rounded border border-[#242429]">
                 {(['MARKET', 'LIMIT', 'SL_M'] as const).map((t) => (
                   <button
                     key={t}
                     onClick={() => setOrderType(t)}
-                    className={`flex-1 py-1 text-[10px] font-mono font-bold rounded transition-all cursor-pointer ${
-                      orderType === t ? 'bg-white/10 text-white' : 'text-slate-400'
+                    className={`flex-1 py-1 text-[10px] font-mono rounded-[3px] cursor-pointer ${
+                      orderType === t ? 'bg-[#18181C] text-[#F4F4F6] font-semibold' : 'text-[#8E8E98]'
                     }`}
                   >
                     {t === 'SL_M' ? 'SL-M' : t}
@@ -897,18 +782,18 @@ export function LiveTradingDesk() {
               </div>
             </div>
 
-            {/* Lots & Quantity Controls */}
+            {/* Lots & Quantity Stepper */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-mono text-slate-400">
-                <span>LOTS ({selectedAsset.lotSize} QTY / LOT)</span>
-                <span className="text-white font-bold">{lotCount * selectedAsset.lotSize} Qty</span>
+              <div className="flex justify-between text-[10px] font-mono tabular-nums">
+                <span className="text-[#565660]">LOTS · {selectedAsset.lotSize} QTY / LOT</span>
+                <span className="text-[#F4F4F6] font-semibold">{lotCount * selectedAsset.lotSize} Qty</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setLotCount(Math.max(1, lotCount - 1))}
-                  className="w-9 h-9 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] flex items-center justify-center text-white cursor-pointer"
+                  className="w-8 h-8 rounded bg-[#18181C] hover:bg-[#242429] border border-[#242429] flex items-center justify-center text-[#F4F4F6] cursor-pointer"
                 >
-                  <Minus className="w-4 h-4" />
+                  <Minus className="w-3.5 h-3.5" />
                 </button>
                 <input
                   type="number"
@@ -916,13 +801,13 @@ export function LiveTradingDesk() {
                   max="100"
                   value={lotCount}
                   onChange={(e) => setLotCount(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="flex-1 h-9 px-3 text-center bg-[#05080f] border border-white/[0.08] rounded-lg font-mono text-sm text-white font-bold outline-none focus:border-emerald-500"
+                  className="flex-1 h-8 px-2 text-center bg-[#09090B] border border-[#242429] rounded font-mono tabular-nums text-xs text-[#F4F4F6] font-semibold outline-none focus:border-[#34343C]"
                 />
                 <button
                   onClick={() => setLotCount(lotCount + 1)}
-                  className="w-9 h-9 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] flex items-center justify-center text-white cursor-pointer"
+                  className="w-8 h-8 rounded bg-[#18181C] hover:bg-[#242429] border border-[#242429] flex items-center justify-center text-[#F4F4F6] cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -930,16 +815,16 @@ export function LiveTradingDesk() {
             {/* Limit Price */}
             {orderType === 'LIMIT' && (
               <div className="space-y-1">
-                <div className="flex justify-between text-xs font-mono text-slate-400">
+                <div className="flex justify-between text-[10px] font-mono tabular-nums text-[#8E8E98]">
                   <span>LIMIT PRICE (₹)</span>
-                  <span className="text-cyan-400 font-bold">₹{limitPrice.toFixed(2)}</span>
+                  <span className="text-[#F4F4F6] font-semibold">₹{limitPrice.toFixed(2)}</span>
                 </div>
                 <input
                   type="number"
                   step="0.05"
                   value={limitPrice}
                   onChange={(e) => setLimitPrice(parseFloat(e.target.value) || currentCandle.close)}
-                  className="w-full h-9 px-3 bg-[#05080f] border border-white/[0.08] rounded-lg font-mono text-sm text-white font-bold outline-none focus:border-cyan-500"
+                  className="w-full h-8 px-2.5 bg-[#09090B] border border-[#242429] rounded font-mono tabular-nums text-xs text-[#F4F4F6] font-semibold outline-none focus:border-[#34343C]"
                 />
               </div>
             )}
@@ -947,65 +832,68 @@ export function LiveTradingDesk() {
             {/* SL & Target Points */}
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <div className="text-[11px] font-mono text-slate-400">SL (PTS)</div>
+                <div className="text-[10px] font-mono text-[#565660]">SL (PTS)</div>
                 <input
                   type="number"
                   value={slPoints}
                   onChange={(e) => setSlPoints(parseInt(e.target.value) || 20)}
-                  className="w-full h-8 px-2 bg-[#05080f] border border-rose-500/30 rounded font-mono text-xs text-rose-300 font-bold outline-none"
+                  className="w-full h-8 px-2 bg-[#09090B] border border-[#242429] focus:border-[#34343C] rounded font-mono tabular-nums text-xs text-[#EF4444] font-semibold outline-none"
                 />
               </div>
               <div className="space-y-1">
-                <div className="text-[11px] font-mono text-slate-400">TARGET (PTS)</div>
+                <div className="text-[10px] font-mono text-[#565660]">TARGET (PTS)</div>
                 <input
                   type="number"
                   value={targetPoints}
                   onChange={(e) => setTargetPoints(parseInt(e.target.value) || 40)}
-                  className="w-full h-8 px-2 bg-[#05080f] border border-emerald-500/30 rounded font-mono text-xs text-emerald-300 font-bold outline-none"
+                  className="w-full h-8 px-2 bg-[#09090B] border border-[#242429] focus:border-[#34343C] rounded font-mono tabular-nums text-xs text-[#22C55E] font-semibold outline-none"
                 />
               </div>
             </div>
 
-            {/* ── PRE-TRADE RISK & MARGIN SIMULATION CARD (GAP 1 SOLUTION) ── */}
-            <div className="p-3 rounded-xl bg-[#080d17] border border-white/[0.07] space-y-1.5 text-xs font-mono">
-              <div className="flex justify-between text-slate-400">
-                <span>EST. MARGIN REQUIRED:</span>
-                <span className="text-white font-bold">
-                  ₹{(simulatedRisk?.margin_required || (lotCount * selectedAsset.lotSize * 420)).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+            {/* Pre-Trade Risk & Margin Card */}
+            <div className="p-2.5 rounded bg-[#09090B] border border-[#242429] space-y-1.5 text-[11px] font-mono tabular-nums">
+              <div className="flex justify-between">
+                <span className="text-[#8E8E98]">EST. MARGIN REQUIRED</span>
+                <span className="text-[#F4F4F6] font-semibold">
+                  ₹{Math.round(
+                    simulatedRisk?.margin_required ||
+                      lotCount * selectedAsset.lotSize * selectedAsset.spot * (productType === 'MIS' ? 0.2 : 1.0)
+                  ).toLocaleString('en-IN')}
                 </span>
               </div>
 
-              <div className="flex justify-between text-slate-400">
-                <span className="flex items-center gap-1">
-                  <span>MAX DRAWDOWN (-2% GAP):</span>
-                </span>
-                <span className="text-rose-400 font-bold">
-                  -₹{(simulatedRisk?.gap_drawdown_inr || (lotCount * selectedAsset.lotSize * selectedAsset.spot * 0.02)).toLocaleString('en-IN', { maximumFractionDigits: 0 })} ({simulatedRisk?.gap_drawdown_pct || 2.4}%)
+              <div className="flex justify-between">
+                <span className="text-[#8E8E98]">MAX DRAWDOWN (-2% GAP)</span>
+                <span className="text-[#EF4444] font-semibold">
+                  -₹{Math.round(
+                    simulatedRisk?.gap_drawdown_inr || lotCount * selectedAsset.lotSize * selectedAsset.spot * 0.02
+                  ).toLocaleString('en-IN')}{' '}
+                  ({simulatedRisk?.gap_drawdown_pct || ((lotCount * selectedAsset.lotSize * selectedAsset.spot * 0.02) / 10000).toFixed(2)}%)
                 </span>
               </div>
 
-              <div className="flex justify-between text-slate-400">
-                <span>CAPITAL AT RISK:</span>
+              <div className="flex justify-between">
+                <span className="text-[#8E8E98]">CAPITAL AT RISK</span>
                 <span
-                  className={`font-bold ${
-                    (simulatedRisk?.capital_at_risk_pct || 1.5) > 5.0 ? 'text-amber-400' : 'text-emerald-400'
+                  className={`font-semibold ${
+                    (simulatedRisk?.capital_at_risk_pct || 1.5) > 5.0 ? 'text-[#EAB308]' : 'text-[#22C55E]'
                   }`}
                 >
                   {simulatedRisk?.capital_at_risk_pct || 1.5}% of Portfolio
                 </span>
               </div>
 
-              {/* Statutory Tax Breakdown Bar */}
-              <div className="pt-1.5 border-t border-white/[0.05] flex items-center justify-between text-[11px]">
+              <div className="pt-1.5 border-t border-[#242429] flex items-center justify-between text-[10px]">
                 <button
                   type="button"
                   onClick={() => setShowTaxSchedule(true)}
-                  className="text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                  className="text-[#8E8E98] hover:text-[#F4F4F6] flex items-center gap-1 cursor-pointer"
                 >
                   <FileText className="w-3 h-3" />
-                  <span>TAX BREAKDOWN (SEBI/NSE):</span>
+                  <span>TAX BREAKDOWN (SEBI/NSE)</span>
                 </button>
-                <span className="text-slate-300 font-bold">
+                <span className="text-[#F4F4F6] font-semibold">
                   ₹{simulatedRisk?.estimated_charges?.total_tax_and_charges || '38.45'}
                 </span>
               </div>
@@ -1013,89 +901,87 @@ export function LiveTradingDesk() {
 
             {execMessage && (
               <div
-                className={`p-2.5 rounded-lg text-[11px] font-mono ${
+                className={`p-2 rounded text-[11px] font-mono ${
                   execMessage.includes('❌')
-                    ? 'bg-rose-500/10 border border-rose-500/30 text-rose-300'
-                    : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300'
+                    ? 'bg-[#DC2626]/15 border border-[#DC2626]/40 text-[#EF4444]'
+                    : 'bg-[#16A34A]/15 border border-[#16A34A]/40 text-[#22C55E]'
                 }`}
               >
                 {execMessage}
               </div>
             )}
 
-            {/* 1-Touch SEBI Execution Action Button */}
+            {/* 1-Touch SEBI Execution CTA (Flat Fill, Zero Outer Glow) */}
             <button
               onClick={handleExecuteTrade}
               disabled={isExecuting || accountSummary?.risk_state === 'FROZEN'}
-              className={`w-full py-3.5 rounded-xl font-sans text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xl ${
+              className={`w-full py-2.5 rounded font-sans text-xs font-semibold tracking-wide uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                 accountSummary?.risk_state === 'FROZEN'
-                  ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                  ? 'bg-[#18181C] text-[#565660] cursor-not-allowed border border-[#242429]'
                   : orderSide === 'BUY'
-                  ? 'bg-gradient-to-r from-emerald-400 to-teal-500 text-black hover:shadow-[0_0_30px_rgba(0,255,136,0.4)]'
-                  : 'bg-gradient-to-r from-rose-500 to-red-600 text-white hover:shadow-[0_0_30px_rgba(255,51,102,0.4)]'
+                  ? 'bg-[#16A34A] hover:bg-[#15803D] text-[#F4F4F6]'
+                  : 'bg-[#DC2626] hover:bg-[#B91C1C] text-[#F4F4F6]'
               }`}
             >
               {isExecuting ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
               ) : accountSummary?.risk_state === 'FROZEN' ? (
-                <Lock className="w-4 h-4 text-rose-400" />
+                <Lock className="w-3.5 h-3.5 text-[#EF4444]" />
               ) : (
-                <Shield className="w-4 h-4" />
+                <Shield className="w-3.5 h-3.5" />
               )}
               <span>
                 {accountSummary?.risk_state === 'FROZEN'
-                  ? 'DAILY CIRCUIT BREAKER LOCKED'
-                  : orderSide === 'BUY'
-                  ? 'EXECUTE 1-TOUCH BUY (SEBI 2026)'
-                  : 'EXECUTE 1-TOUCH SELL (SEBI 2026)'}
+                  ? 'CIRCUIT BREAKER LOCKED'
+                  : `PLACE ${orderSide} ORDER · ${lotCount * selectedAsset.lotSize} QTY`}
               </span>
             </button>
           </div>
 
           {/* Level 2 Market Depth / Order Book */}
-          <div className="p-3.5 rounded-2xl bg-[#0c1017]/95 border border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl flex-1 flex flex-col">
-            <div className="flex items-center justify-between pb-2 border-b border-white/[0.06] mb-2">
-              <span className="font-syne text-xs font-bold text-white uppercase">MARKET DEPTH (L2 TICK FEED)</span>
-              <span className="text-[10px] font-mono text-slate-400">SPREAD: ₹0.05</span>
+          <div className="p-3 rounded-md bg-[#111114] border border-[#242429] flex-1 flex flex-col">
+            <div className="flex items-center justify-between pb-2 border-b border-[#242429] mb-2">
+              <span className="text-xs font-bold text-[#F4F4F6] uppercase">MARKET DEPTH (L2)</span>
+              <span className="text-[10px] font-mono tabular-nums text-[#8E8E98]">SPREAD: ₹0.05</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-[11px] font-mono flex-1">
+            <div className="grid grid-cols-2 gap-2 text-[11px] font-mono tabular-nums flex-1">
               {/* Bids Column */}
               <div className="space-y-1">
-                <div className="flex justify-between text-[10px] text-emerald-400 font-bold border-b border-white/[0.04] pb-1">
-                  <span>ORDERS</span>
+                <div className="flex justify-between text-[10px] text-[#22C55E] font-semibold border-b border-[#242429] pb-1">
+                  <span>ORD</span>
                   <span>QTY</span>
                   <span>BID</span>
                 </div>
                 {Array.isArray(orderBook?.bids) && orderBook.bids.map((b, i) => (
                   <div key={i} className="flex justify-between relative py-0.5">
                     <div
-                      className="absolute inset-y-0 right-0 bg-emerald-500/10 pointer-events-none rounded"
+                      className="absolute inset-y-0 right-0 bg-[#16A34A]/15 pointer-events-none"
                       style={{ width: `${(b.qty / 15000) * 100}%` }}
                     />
-                    <span className="text-slate-400 relative z-10">{b.orders}</span>
-                    <span className="text-slate-300 relative z-10">{b.qty}</span>
-                    <span className="text-emerald-400 font-bold relative z-10">{b.price.toFixed(2)}</span>
+                    <span className="text-[#565660] relative z-10">{b.orders}</span>
+                    <span className="text-[#8E8E98] relative z-10">{b.qty}</span>
+                    <span className="text-[#22C55E] font-semibold relative z-10">{b.price.toFixed(2)}</span>
                   </div>
                 ))}
               </div>
 
               {/* Asks Column */}
               <div className="space-y-1">
-                <div className="flex justify-between text-[10px] text-rose-400 font-bold border-b border-white/[0.04] pb-1">
+                <div className="flex justify-between text-[10px] text-[#EF4444] font-semibold border-b border-[#242429] pb-1">
                   <span>ASK</span>
                   <span>QTY</span>
-                  <span>ORDERS</span>
+                  <span>ORD</span>
                 </div>
                 {Array.isArray(orderBook?.asks) && orderBook.asks.map((a, i) => (
                   <div key={i} className="flex justify-between relative py-0.5">
                     <div
-                      className="absolute inset-y-0 left-0 bg-rose-500/10 pointer-events-none rounded"
+                      className="absolute inset-y-0 left-0 bg-[#DC2626]/15 pointer-events-none"
                       style={{ width: `${(a.qty / 15000) * 100}%` }}
                     />
-                    <span className="text-rose-400 font-bold relative z-10">{a.price.toFixed(2)}</span>
-                    <span className="text-slate-300 relative z-10">{a.qty}</span>
-                    <span className="text-slate-400 relative z-10">{a.orders}</span>
+                    <span className="text-[#EF4444] font-semibold relative z-10">{a.price.toFixed(2)}</span>
+                    <span className="text-[#8E8E98] relative z-10">{a.qty}</span>
+                    <span className="text-[#565660] relative z-10">{a.orders}</span>
                   </div>
                 ))}
               </div>
@@ -1104,27 +990,27 @@ export function LiveTradingDesk() {
         </div>
       </div>
 
-      {/* ── 7. BOTTOM WORKSPACE: ACTIVE POSITIONS & POST-MORTEM ANALYTICS ── */}
-      <div className="mx-3 mb-3 p-4 rounded-2xl bg-[#090d16]/95 border border-white/[0.08] shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-        <div className="flex flex-wrap items-center justify-between pb-3 border-b border-white/[0.06] mb-3 gap-2">
-          <div className="flex items-center gap-2">
+      {/* ── BOTTOM WORKSPACE: ACTIVE POSITIONS & QUANT ENGINE LEDGER ── */}
+      <div className="mx-2 mb-2 p-3 rounded-md bg-[#111114] border border-[#242429]">
+        <div className="flex flex-wrap items-center justify-between pb-2.5 border-b border-[#242429] mb-3 gap-2">
+          <div className="flex flex-wrap items-center gap-1">
             {[
               { id: 'positions' as const, label: `Active Positions (${positions.length})` },
-              { id: 'orders' as const, label: 'Pending Limit Orders (0)' },
-              { id: 'hft_arbitrage' as const, label: 'HFT Arbitrage (NSE–BSE)' },
-              { id: 'dealer_gex' as const, label: 'Dealer GEX & 0DTE Math' },
-              { id: 'algo_slicing' as const, label: 'Algo Slicing (VWAP/TWAP)' },
-              { id: 'edge_radar' as const, label: 'Microstructure Edge Radar' },
-              { id: 'post_mortem' as const, label: 'Behavioral Post-Mortems & Analytics' },
-              { id: 'ledger' as const, label: 'SEBI Double-Entry Audit' },
+              { id: 'orders' as const, label: 'Pending Orders (0)' },
+              { id: 'hft_arbitrage' as const, label: 'HFT Arbitrage' },
+              { id: 'dealer_gex' as const, label: 'Dealer GEX & 0DTE' },
+              { id: 'algo_slicing' as const, label: 'Algo Slicing' },
+              { id: 'edge_radar' as const, label: 'Edge Radar' },
+              { id: 'post_mortem' as const, label: 'Post-Mortems' },
+              { id: 'ledger' as const, label: 'SEBI Audit' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTabBottom(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-sans font-bold transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded text-[11px] font-sans font-medium transition-colors cursor-pointer ${
                   activeTabBottom === tab.id
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#18181C] text-[#F4F4F6] border border-[#34343C]'
+                    : 'text-[#8E8E98] hover:text-[#F4F4F6] border border-transparent'
                 }`}
               >
                 {tab.label}
@@ -1132,11 +1018,11 @@ export function LiveTradingDesk() {
             ))}
           </div>
 
-          <div className="text-xs font-mono">
-            <span className="text-slate-400">NET UNREALIZED P&L: </span>
+          <div className="text-[11px] font-mono tabular-nums">
+            <span className="text-[#565660]">NET UNREALIZED P&amp;L: </span>
             <span
-              className={`font-bold ${
-                (accountSummary?.unrealized_net_pnl || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              className={`font-semibold ${
+                (accountSummary?.unrealized_net_pnl || 0) >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'
               }`}
             >
               {(accountSummary?.unrealized_net_pnl || 0) >= 0 ? '+' : ''}₹

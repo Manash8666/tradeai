@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Server, ChevronDown, Check, Zap, AlertCircle } from 'lucide-react';
+import { ChevronDown, Check, Zap, AlertCircle } from 'lucide-react';
 import axios from 'axios';
 
 export interface BrokerStatus {
@@ -88,50 +88,44 @@ export function BrokerGatewaySelector() {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all cursor-pointer text-xs font-mono group"
+        className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#111114] hover:bg-[#18181C] border border-[#242429] cursor-pointer text-[11px] font-mono tabular-nums"
       >
-        <Server className="w-3.5 h-3.5 text-cyan-400 group-hover:rotate-12 transition-transform" />
-        <span className="text-slate-400 font-sans text-[11px] hidden lg:inline">Broker:</span>
-        <span className="font-bold text-white tracking-wide">
+        <span className="font-semibold text-[#EAB308]">
           {active ? active.name.split(' ')[0] : 'ROUTING'}
         </span>
         {active && active.client_id && (
-          <span className="text-[10px] px-1.5 py-0.2 rounded font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/25 hidden xl:inline">
-            {active.client_id}
-          </span>
+          <>
+            <span className="text-[#565660] hidden sm:inline">·</span>
+            <span className="text-[#F4F4F6] hidden sm:inline">{active.client_id}</span>
+          </>
         )}
         {active && (
-          <span
-            className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${
-              active.latency_ms < 1
-                ? 'bg-emerald-500/15 text-emerald-300'
-                : active.latency_ms < 25
-                ? 'bg-cyan-500/15 text-cyan-300'
-                : 'bg-amber-500/15 text-amber-300'
-            }`}
-          >
-            {active.latency_ms.toFixed(1)}ms
-          </span>
+          <>
+            <span className="text-[#565660]">·</span>
+            <span className={active.latency_ms < 25 ? 'text-[#22C55E]' : 'text-[#EAB308]'}>
+              {active.latency_ms.toFixed(1)}ms
+            </span>
+          </>
         )}
         <ChevronDown
-          className={`w-3 h-3 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-3 h-3 text-[#8E8E98] transition-transform ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.96 }}
-            transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2 w-80 rounded-xl bg-[#090d16] border border-white/[0.12] shadow-2xl p-2 z-50 backdrop-blur-2xl"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 2 }}
+            transition={{ duration: 0.12 }}
+            className="absolute right-0 mt-1.5 w-72 rounded-md bg-[#111114] border border-[#34343C] p-2 z-50"
           >
-            <div className="px-2 py-1.5 border-b border-white/[0.06] flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+            <div className="px-2 py-1.5 border-b border-[#242429] flex items-center justify-between">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#8E8E98] font-semibold">
                 Order Execution Gateway
               </span>
-              <span className="text-[9px] font-mono text-emerald-400 flex items-center gap-1">
+              <span className="text-[9px] font-mono text-[#22C55E] flex items-center gap-1">
                 <Zap className="w-2.5 h-2.5" />
                 Live OMS
               </span>
@@ -145,31 +139,26 @@ export function BrokerGatewaySelector() {
                     key={broker.broker_id}
                     disabled={loading}
                     onClick={() => switchBroker(broker.broker_id)}
-                    className={`w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between transition-all cursor-pointer ${
+                    className={`w-full text-left px-2.5 py-2 rounded flex items-center justify-between cursor-pointer ${
                       isSelected
-                        ? 'bg-emerald-500/15 border border-emerald-500/30'
-                        : 'hover:bg-white/[0.04] border border-transparent'
+                        ? 'bg-[#18181C] border border-[#34343C]'
+                        : 'hover:bg-[#18181C]/60 border border-transparent'
                     }`}
                   >
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-white tracking-wide">
+                        <span className="text-xs font-semibold text-[#F4F4F6]">
                           {broker.name}
                         </span>
                         {broker.broker_id === 'FYERS' && broker.connected && (
-                          <span className="text-[8px] font-mono px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            AUTHENTICATED
-                          </span>
-                        )}
-                        {broker.broker_id === 'PAPER' && (
-                          <span className="text-[8px] font-mono px-1 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                            ZERO RISK
+                          <span className="text-[8px] font-mono px-1 py-0.2 rounded bg-[#16A34A]/15 text-[#22C55E] border border-[#16A34A]/30">
+                            LIVE
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 mt-0.5 text-[10px] font-mono text-slate-400">
+                      <div className="flex items-center gap-2 mt-0.5 text-[10px] font-mono tabular-nums text-[#8E8E98]">
                         {broker.client_id ? (
-                          <span className="text-amber-300 font-bold">{broker.client_id} ({broker.account_name?.split(' ')[0]})</span>
+                          <span className="text-[#EAB308] font-semibold">{broker.client_id} ({broker.account_name?.split(' ')[0]})</span>
                         ) : (
                           <span>Latency: {broker.latency_ms.toFixed(1)}ms</span>
                         )}
@@ -180,13 +169,9 @@ export function BrokerGatewaySelector() {
 
                     <div className="flex items-center gap-1.5">
                       {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-emerald-400 flex items-center justify-center text-[#090d16]">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </div>
-                      ) : broker.connected ? (
-                        <span className="w-2 h-2 rounded-full bg-emerald-400/60" />
+                        <Check className="w-3.5 h-3.5 text-[#22C55E]" />
                       ) : (
-                        <span className="w-2 h-2 rounded-full bg-slate-600" />
+                        <span className={`w-1.5 h-1.5 rounded-[1px] ${broker.connected ? 'bg-[#22C55E]/60' : 'bg-[#565660]'}`} />
                       )}
                     </div>
                   </button>
@@ -194,9 +179,9 @@ export function BrokerGatewaySelector() {
               })}
             </div>
 
-            <div className="mt-1 pt-1.5 border-t border-white/[0.06] px-2 py-1 flex items-center gap-1.5 text-[9px] font-mono text-slate-400">
-              <AlertCircle className="w-3 h-3 text-cyan-400 flex-shrink-0" />
-              <span>Route switching takes effect immediately on the next order.</span>
+            <div className="mt-1 pt-1.5 border-t border-[#242429] px-2 py-1 flex items-center gap-1.5 text-[9px] font-mono text-[#565660]">
+              <AlertCircle className="w-3 h-3 text-[#8E8E98] shrink-0" />
+              <span>Route switching applies immediately to next order.</span>
             </div>
           </motion.div>
         )}
